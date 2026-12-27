@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
-import VerificationModel from "@/lib/models/verification";
+import { connectDB } from "@/lib/db";
+import { TOO_MANY_CODES, isEmail, issueCode, latestCode, readBody } from "@/lib/verification-code";
 import RegisterTemplate from "@/components/registerTemplate";
-
-const resend = new Resend(process.env.RESEND_API_KEY || "re_9W11UDRG_AHiyyuWSdbuNyhEUCbgBbQgk");
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    const body = await readBody(request);
     const { email } = body;
 
     // Validation
-    if (!email) {
+    if (!isEmail(email)) {
       return NextResponse.json(
         { message: "Email requis" },
         { status: 400 }
@@ -19,7 +19,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Vérifier s'il existe un code de vérification en attente
-    const existingVerification = await VerificationModel.findOne({ email });
+    await connectDB();
+    const existingVerification = await latestCode(email, "registration");
 
     if (!existingVerification) {
       return NextResponse.json(
@@ -28,21 +29,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Générer un nouveau code de vérification
-    const newVerificationCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-    // Mettre à jour le code et la date d'expiration
-    const expiresAt = new Date();
-    expiresAt.setMinutes(expiresAt.getMinutes() + 30); // Expire dans 30 minutes
-
-    await VerificationModel.updateOne(
-      { email },
-      {
-        code: newVerificationCode,
-        expiresAt,
-        createdAt: new Date()
-      }
-    );
+    // Créer un nouveau code, valable 30 minutes, avec les mêmes informations
+    const newVerificationCode = await issueCode(email, "registration", 30, existingVerification.userData);
+    if (!newVerificationCode) {
+      return NextResponse.json({ message: TOO_MANY_CODES }, { status: 429 });
+    }
 
     // Envoyer le nouveau code par email
     try {

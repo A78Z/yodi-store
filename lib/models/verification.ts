@@ -1,12 +1,13 @@
 // lib/models/verification.model.ts
 import mongoose, { Schema, Document } from "mongoose";
-import { IUser } from "./user";
+import type { IUser } from "./user";
 
 interface VerificationCode extends Document {
   email: string;
   code: string;
   type?: string; // 'registration' ou 'password_reset'
   userData?: IUser;
+  attempts?: number; // essais de saisie, voir lib/verification-code.ts
   createdAt: Date;
   expiresAt: Date;
 }
@@ -28,6 +29,10 @@ const verificationSchema = new Schema({
   userData: {
     type: Schema.Types.Mixed,
     required: false,
+  },
+  attempts: {
+    type: Number,
+    default: 0,
   },
   createdAt: {
     type: Date,

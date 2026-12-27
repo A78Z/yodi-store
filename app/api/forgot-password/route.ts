@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import UserModel from "@/lib/models/user";
-import VerificationModel from "@/lib/models/verification";
+import { TOO_MANY_CODES, isEmail, issueCode, readBody } from "@/lib/verification-code";
 import ForgotPasswordTemplate from "@/components/forgotPasswordTemplate";
 import { connectDB } from "@/lib/db";
 
@@ -12,11 +12,11 @@ export async function POST(request: NextRequest) {
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
     await connectDB();
-    const body = await request.json();
+    const body = await readBody(request);
     const { email } = body;
 
     // Validation
-    if (!email) {
+    if (!isEmail(email)) {
       return NextResponse.json({ message: "Email requis" }, { status: 400 });
     }
 
@@ -29,25 +29,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Générer un code de récupération
-    const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-    // Supprimer les anciens codes de récupération pour cet email
-    await VerificationModel.deleteMany({
-      email,
-      type: "password_reset",
-    });
-
-    // Sauvegarder le nouveau code de récupération
-    const expiresAt = new Date();
-    expiresAt.setMinutes(expiresAt.getMinutes() + 15); // Expire dans 15 minutes
-
-    await VerificationModel.create({
-      email,
-      code: resetCode,
-      type: "password_reset",
-      expiresAt,
-    });
+    // Créer le code de récupération, valable 15 minutes
+    const resetCode = await issueCode(email, "password_reset", 15);
+    if (!resetCode) {
+      return NextResponse.json({ message: TOO_MANY_CODES }, { status: 429 });
+    }
 
     // Envoyer l'email de récupération
     try {

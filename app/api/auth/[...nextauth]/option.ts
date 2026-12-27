@@ -3,6 +3,7 @@ import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcrypt";
 import { connectDB } from "@/lib/db";
+import { isText } from "@/lib/verification-code";
 
 
 export const options: NextAuthOptions = {
@@ -26,7 +27,7 @@ export const options: NextAuthOptions = {
       async authorize(
         credentials: Record<"email" | "password", string> | undefined
       ) {
-        if (credentials) {
+        if (isText(credentials?.email) && isText(credentials?.password)) {
           await connectDB();
           const isUserExist = await UserModel.findOne({
             email: credentials.email,

@@ -1,32 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import UserModel from "@/lib/models/user";
-import VerificationModel from "@/lib/models/verification";
+import { connectDB } from "@/lib/db";
+import { INVALID_CODE, checkCode, clearCodes, isCode, isEmail, isText, readBody } from "@/lib/verification-code";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await readBody(request);
     const { email, code, password } = body;
 
-    // Validation des champs requis
-    if (!email || !code || !password) {
+    // Validation : des textes uniquement
+    if (!isEmail(email) || !isCode(code) || !isText(password)) {
       return NextResponse.json(
-        { message: "Tous les champs sont requis" },
+        { message: "Email, code à 6 chiffres et mot de passe requis" },
         { status: 400 }
       );
     }
 
     // Vérifier le code de récupération
-    const verification = await VerificationModel.findOne({
-      email,
-      code,
-      type: 'password_reset',
-      expiresAt: { $gt: new Date() } // Vérifier que le code n'a pas expiré
-    });
+    await connectDB();
+    const verification = await checkCode(email, "password_reset", code);
 
     if (!verification) {
       return NextResponse.json(
-        { message: "Code de récupération invalide ou expiré" },
+        { message: INVALID_CODE },
         { status: 400 }
       );
     }
@@ -50,7 +47,7 @@ export async function POST(request: NextRequest) {
     );
 
     // Supprimer le code de récupération utilisé
-    await VerificationModel.deleteOne({ _id: verification._id });
+    await clearCodes(email, "password_reset");
 
     return NextResponse.json(
       { 

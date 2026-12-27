@@ -1,30 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import UserModel from "@/lib/models/user";
-import VerificationModel from "@/lib/models/verification";
+import { connectDB } from "@/lib/db";
+import { INVALID_CODE, checkCode, clearCodes, isCode, isEmail, readBody } from "@/lib/verification-code";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await readBody(request);
     const { email, code } = body;
 
-    // Validation des champs requis
-    if (!email || !code) {
+    // Validation : des textes uniquement
+    if (!isEmail(email) || !isCode(code)) {
       return NextResponse.json(
-        { message: "Email et code de vérification requis" },
+        { message: "Email et code à 6 chiffres requis" },
         { status: 400 }
       );
     }
 
     // Vérifier le code de vérification
-    const verification = await VerificationModel.findOne({
-      email,
-      code,
-      expiresAt: { $gt: new Date() } // Vérifier que le code n'a pas expiré
-    });
+    await connectDB();
+    const verification = await checkCode(email, "registration", code);
 
     if (!verification) {
       return NextResponse.json(
-        { message: "Code de vérification invalide ou expiré" },
+        { message: INVALID_CODE },
         { status: 400 }
       );
     }
@@ -33,7 +31,7 @@ export async function POST(request: NextRequest) {
     const existingUser = await UserModel.findOne({ email });
     if (existingUser) {
       // Supprimer le code de vérification utilisé
-      await VerificationModel.deleteOne({ _id: verification._id });
+      await clearCodes(email, "registration");
       return NextResponse.json(
         { message: "Ce compte est déjà vérifié" },
         { status: 400 }
@@ -45,7 +43,7 @@ export async function POST(request: NextRequest) {
     await newUser.save();
 
     // Supprimer le code de vérification utilisé
-    await VerificationModel.deleteOne({ _id: verification._id });
+    await clearCodes(email, "registration");
 
     return NextResponse.json(
       { 
