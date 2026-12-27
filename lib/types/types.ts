@@ -27,4 +27,5 @@ export interface CART {
   etiquette?: string;
   description?: string;
   usage?: string;
+  disponible?: boolean;
 }

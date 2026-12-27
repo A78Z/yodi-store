@@ -15,7 +15,7 @@ import { discountedPrice, formatMoney, productHref } from "@/lib/pricing";
 import { remainingProductQuantity } from "@/lib/product-quantity";
 import styles from "./HomeProductTile.module.css";
 
-export default function HomeProductTile({ product, categoryTitle }: { product: IProduct; categoryTitle: string }) {
+export default function HomeProductTile({ product, priority = false }: { product: IProduct; priority?: boolean }) {
   const addToCart = useStore(state => state.addToCart);
   const currency = useStore(state => state.selectedCurrency);
   const usdRate = useStore(state => state.usdRate);
@@ -57,15 +57,14 @@ export default function HomeProductTile({ product, categoryTitle }: { product: I
       <Link href={productHref(product)} className={styles.productLink}>
         <div className={styles.visual}>
           {photo && !imageFailed ? <Image
-            src={photo} alt="" fill
-            sizes="(max-width: 760px) 46vw, (max-width: 1264px) 32vw, 384px"
+            src={photo} alt="" fill priority={priority}
+            sizes="(max-width: 760px) 46vw, 320px"
             className={`${styles.photo} ${upcoming ? styles.upcomingPhoto : ""}`}
             onError={() => setImageFailed(true)}
           /> : <span className={styles.fallback}><Package size={30} strokeWidth={1.2} aria-hidden="true" /><span>Visuel indisponible</span></span>}
           {upcoming ? <span className={`${styles.badge} ${styles.upcomingBadge}`}>Bientôt disponible</span> : discount > 0 && <span className={styles.badge}>−{discount}%</span>}
         </div>
         <div className={styles.details}>
-          <p className={styles.category}>{categoryTitle}</p>
           <h3 className={styles.name}>{name}</h3>
           <p className={styles.price}>
             <span className={styles.currentPrice}><span className={styles.srOnly}>{discount > 0 ? "Prix réduit : " : "Prix : "}</span>{formatMoney(finalPrice, currency, usdRate)}</span>
@@ -74,14 +73,14 @@ export default function HomeProductTile({ product, categoryTitle }: { product: I
         </div>
       </Link>
       <div className={styles.actions}>
-        {upcoming ? <NotifyButton productId={id} productName={product.title} productImage={photo} variant="card" className={styles.notifyButton} /> : <button
-          type="button" onClick={handleAddToCart} disabled={!canAdd}
-          aria-label={canAdd ? `Ajouter ${name} au panier` : soldOut ? `${name} : produit épuisé` : `Quantité maximale de ${name} atteinte dans le panier`}
-          className={`${styles.add} ${added ? styles.added : ""}`}>
-          {added ? <Check size={16} aria-hidden="true" /> : <ShoppingBag size={16} aria-hidden="true" />}
-          {added ? "Ajouté" : canAdd ? <><span className={styles.desktopAction}>Ajouter au panier</span><span className={styles.mobileAction}>Ajouter</span></> : soldOut ? "Épuisé" : "Limite atteinte"}
-        </button>}
-        <WhatsAppOrderButton product={product} name={name} displayedPrice={formatMoney(finalPrice, currency, usdRate)} />
+        {upcoming ? <NotifyButton productId={id} productName={product.title} productImage={photo} variant="card" className={styles.notifyButton} />
+          : soldOut ? <p className={styles.soldOut}>Épuisé</p> : <>
+            <WhatsAppOrderButton label="Commander" className={styles.order} product={product} name={name} displayedPrice={formatMoney(finalPrice, currency, usdRate)} />
+            <button type="button" onClick={handleAddToCart} disabled={!canAdd} className={`${styles.add} ${added ? styles.added : ""}`}
+              aria-label={canAdd ? `Ajouter ${name} au panier` : `Quantité maximale de ${name} atteinte dans le panier`}>
+              {added ? <Check size={19} aria-hidden="true" /> : <ShoppingBag size={19} aria-hidden="true" />}
+            </button>
+          </>}
       </div>
     </article>
   );

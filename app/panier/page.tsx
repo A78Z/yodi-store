@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronRight, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
-import useStore from "@/lib/store-manage";
+import useStore, { type CartSnapshot } from "@/lib/store-manage";
 import { cartTotals, discountedPrice, formatMoney, productHref } from "@/lib/pricing";
 import { formatProductName } from "@/lib/format";
 import WhatsAppOrderButton from "@/components/WhatsAppOrderButton";
@@ -18,10 +18,25 @@ const hydrationSnapshot = () => useStore.persist.hasHydrated();
 const serverSnapshot = () => false;
 
 export default function CartPage() {
-  const { carts, updateToCart, removeFromCart, selectedCurrency, usdRate } = useStore();
+  const { carts, updateToCart, removeFromCart, refreshCart, selectedCurrency, usdRate } = useStore();
   const hydrated = useSyncExternalStore(subscribeHydration, hydrationSnapshot, serverSnapshot);
   const [message, setMessage] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+  // Le panier est gardé dans le téléphone : on relit prix et stock en base pour
+  // que le message WhatsApp n'annonce jamais un ancien prix.
+  useEffect(() => {
+    if (!hydrated) return;
+    let active = true;
+    const ids = [...new Set(useStore.getState().carts.map(cart => cart.id))];
+    void Promise.all(ids.map(async (id): Promise<[string, CartSnapshot | null] | null> => {
+      try {
+        const response = await fetch(`/api/products/${encodeURIComponent(id)}`, { cache: "no-store" });
+        if (response.status === 404) return [id, null];
+        return response.ok ? [id, await response.json()] : null;
+      } catch { return null; }
+    })).then(entries => { if (active) refreshCart(new Map(entries.filter(entry => entry !== null))); });
+    return () => { active = false; };
+  }, [hydrated, refreshCart]);
   const totals = cartTotals(carts);
   const money = (amount: number) => formatMoney(amount, selectedCurrency, usdRate);
 
@@ -83,14 +98,16 @@ export default function CartPage() {
                           <output aria-label={`Quantité de ${name}`} aria-live="polite">{cart.quantity}</output>
                           <button disabled={atStockLimit} aria-label={`Augmenter la quantité de ${name}`} onClick={() => updateToCart(cart.id, cart.quantity + 1)}><Plus size={15} aria-hidden="true" /></button>
                         </div>
-                        {atStockLimit && <span className={styles.limit}>Quantité disponible atteinte</span>}
+                        {cart.disponible === false || cart.stock < 1 ? <span className={styles.unavailable} role="alert">Ce produit n’est plus disponible. Retirez-le pour commander.</span>
+                          : cart.quantity > cart.stock ? <span className={styles.unavailable} role="alert">Il en reste {cart.stock}. Diminuez la quantité pour commander.</span>
+                          : atStockLimit && <span className={styles.limit}>Quantité disponible atteinte</span>}
                       </div>
                       <p className={styles.lineTotal}><span>Total de l’article</span><strong>{money(unitPrice * cart.quantity)}</strong></p>
                     </li>
                   );
                 })}
               </ul>
-              <div className={styles.delivery}><Truck size={21} strokeWidth={1.4} aria-hidden="true" /><p><strong>La suite de votre rituel</strong><br />Renseignez votre adresse à l’étape suivante pour finaliser la livraison.</p></div>
+              <div className={styles.delivery}><Truck size={21} strokeWidth={1.4} aria-hidden="true" /><p><strong>Livraison au Sénégal et au Canada</strong><br />Les frais vous sont confirmés sur WhatsApp. Vous payez à la livraison.</p></div>
             </section>
             <aside className={styles.summary} aria-labelledby="summary-title">
               <p className={styles.eyebrow}>Votre commande</p>
@@ -98,12 +115,11 @@ export default function CartPage() {
               <dl className={styles.breakdown}>
                 <div><dt>Articles ({totals.quantity})</dt><dd>{money(totals.subtotal + totals.savings)}</dd></div>
                 {totals.savings > 0 && <div className={styles.savings}><dt>Remises produits</dt><dd>−{money(totals.savings)}</dd></div>}
-                <div className={styles.shipping}><dt>Livraison</dt><dd>À l’étape suivante</dd></div>
-                <div className={styles.subtotal}><dt>Sous-total<span>Hors livraison</span></dt><dd aria-live="polite">{money(totals.subtotal)}</dd></div>
+                <div className={styles.shipping}><dt>Livraison</dt><dd>À confirmer</dd></div>
+                <div className={styles.subtotal}><dt>Total<span>Hors livraison</span></dt><dd aria-live="polite">{money(totals.subtotal)}</dd></div>
               </dl>
-              <Link href="/checkout" className={styles.primary}>Passer à la commande<ArrowRight size={17} aria-hidden="true" /></Link>
               <WhatsAppOrderButton cartItems={carts} />
-              <p className={styles.note}>Les frais de livraison seront ajoutés avant la validation de votre commande.</p>
+              <p className={styles.note}>Sans compte. Vous vérifiez tout avant d’envoyer le message.</p>
             </aside>
           </div>
         )}

@@ -21,7 +21,7 @@ const messages: { icon: React.ElementType; node: React.ReactNode }[] = [
     icon: CreditCard,
     node: (
       <>
-        Paiement sécurisé <span className="opacity-80">— Wave · Orange Money · CB</span>
+        Paiement à la livraison
       </>
     ),
   },

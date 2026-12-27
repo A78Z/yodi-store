@@ -22,9 +22,10 @@ function loadMenuCategories(): Promise<Category[]> {
   return pending;
 }
 
-export function useMenuCategories(): { categories: Category[]; loaded: boolean } {
+export function useMenuCategories(enabled = true): { categories: Category[]; loaded: boolean } {
   const [state, setState] = useState<{ categories: Category[]; loaded: boolean }>({ categories: [], loaded: false });
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     loadMenuCategories().then((categories) => {
       if (active) setState({ categories, loaded: true });
@@ -32,6 +33,6 @@ export function useMenuCategories(): { categories: Category[]; loaded: boolean }
     return () => {
       active = false;
     };
-  }, []);
+  }, [enabled]);
   return state;
 }

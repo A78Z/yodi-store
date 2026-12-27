@@ -35,8 +35,8 @@ export default function ProductDetail({ initialProduct: product, categoryTitle, 
   const price = discountedPrice(product.price, product.discount);
   const upcoming = product.disponible === false;
   const remaining = remainingProductQuantity(product.stock, inCart);
-  const quantity = Math.min(requestedQuantity, Math.max(1, remaining));
-  const canAdd = !upcoming && remaining > 0;
+  const quantity = requestedQuantity;
+  const canAdd = !upcoming && remaining >= quantity;
   const photo = product.imageUrl === "/logo-yodi-k.png" ? "" : product.imageUrl || "";
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export default function ProductDetail({ initialProduct: product, categoryTitle, 
 
       <div className={styles.hero}>
         <header className={styles.identity}>
-          <Link href={`/${product.category}`} className={styles.eyebrow}>Maison Yodi-K · {categoryTitle}</Link>
+          <Link href={`/${product.category}`} className={styles.eyebrow}>{categoryTitle}</Link>
           <h1>{name}</h1>
         </header>
 
@@ -121,9 +121,6 @@ export default function ProductDetail({ initialProduct: product, categoryTitle, 
             </p>
             {(product.discount ?? 0) > 0 && <span className={styles.discount}>−{product.discount}%</span>}
           </div>
-          {product.description && <p className={styles.excerpt}>{product.description}</p>}
-          <a className={styles.more} href="#product-information">Découvrir ce soin <ChevronDown size={14} aria-hidden="true" /></a>
-
           <p className={styles.availability} data-available={!upcoming && product.stock > 0 || undefined}>
             <span aria-hidden="true" />{upcoming ? "Bientôt disponible" : product.stock > 0 ? "En stock" : "Actuellement en rupture de stock"}
           </p>
@@ -135,21 +132,23 @@ export default function ProductDetail({ initialProduct: product, categoryTitle, 
             {product.stock > 0 && <div className={styles.quantityRow}>
               <span id="product-quantity-label">Quantité</span>
               <div className={styles.quantity} role="group" aria-labelledby="product-quantity-label">
-                <button type="button" onClick={() => setRequestedQuantity(Math.max(1, quantity - 1))} disabled={quantity <= 1 || !canAdd} aria-label="Diminuer la quantité"><Minus size={17} aria-hidden="true" /></button>
+                <button type="button" onClick={() => setRequestedQuantity(Math.max(1, quantity - 1))} disabled={quantity <= 1} aria-label="Diminuer la quantité"><Minus size={17} aria-hidden="true" /></button>
                 <output aria-live="polite" aria-label="Quantité choisie">{quantity}</output>
-                <button type="button" onClick={() => setRequestedQuantity(quantity + 1)} disabled={!canAdd || quantity >= remaining} aria-label="Augmenter la quantité"><Plus size={17} aria-hidden="true" /></button>
+                <button type="button" onClick={() => setRequestedQuantity(quantity + 1)} disabled={quantity >= product.stock} aria-label="Augmenter la quantité"><Plus size={17} aria-hidden="true" /></button>
               </div>
             </div>}
+            {product.stock > 0 && <WhatsAppOrderButton label="Commander sur WhatsApp" product={product} initialQuantity={quantity} name={name} displayedPrice={formatMoney(price, currency, usdRate)} />}
             <button type="button" className={styles.add} onClick={handleAdd} disabled={!canAdd}>
               {added ? <Check size={19} aria-hidden="true" /> : <ShoppingBag size={19} aria-hidden="true" />}
-              {added ? "Ajouté au panier" : !canAdd ? product.stock > 0 ? "Quantité disponible déjà au panier" : "Produit épuisé" : "Ajouter au panier"}
+              {added ? "Ajouté au panier" : !canAdd ? product.stock > 0 ? "Quantité maximale déjà au panier" : "Produit épuisé" : "Ajouter au panier"}
             </button>
             <p className={styles.feedback} role="status" aria-live="polite">{added ? `${addedQuantity} article${addedQuantity > 1 ? "s" : ""} ajouté${addedQuantity > 1 ? "s" : ""} à votre panier.` : inCart > 0 ? `${inCart} article${inCart > 1 ? "s" : ""} déjà dans votre panier.` : ""}</p>
           </>}
 
-          <WhatsAppOrderButton product={product} initialQuantity={quantity} name={name} displayedPrice={formatMoney(price, currency, usdRate)} />
+          {product.description && <p className={styles.excerpt}>{product.description}</p>}
+          <a className={styles.more} href="#product-information">Découvrir ce soin <ChevronDown size={14} aria-hidden="true" /></a>
 
-          <div className={styles.delivery}><Truck size={20} aria-hidden="true" /><div><strong>Livraison</strong><p>Les frais sont indiqués au moment de la commande.</p></div></div>
+          <div className={styles.delivery}><Truck size={20} aria-hidden="true" /><div><strong>Livraison</strong><p>Frais à confirmer sur WhatsApp. Paiement à la livraison.</p></div></div>
           {(product.brand || product.sku || product.etiquette) && <dl className={styles.references}>
             {product.brand && <div><dt>Marque</dt><dd>{product.brand}</dd></div>}
             {product.sku && <div><dt>Référence</dt><dd>{product.sku}</dd></div>}
@@ -165,11 +164,11 @@ export default function ProductDetail({ initialProduct: product, categoryTitle, 
           {product.description && <details open><summary>Description <ChevronDown size={18} aria-hidden="true" /></summary><div className={styles.content}><p>{product.description}</p></div></details>}
           {!!product.benefits?.length && <details><summary>Les bénéfices <ChevronDown size={18} aria-hidden="true" /></summary><div className={styles.content}><ul>{product.benefits.map((benefit, index) => <li key={index}>{benefit}</li>)}</ul></div></details>}
           {product.usage && <details><summary>Conseils d’utilisation <ChevronDown size={18} aria-hidden="true" /></summary><div className={styles.content}><p>{product.usage}</p></div></details>}
-          <details><summary>Livraison <ChevronDown size={18} aria-hidden="true" /></summary><div className={styles.content}><p>Les frais de livraison sont indiqués avant la confirmation de votre commande. Pour toute question, notre équipe est joignable au <a href={`tel:${PHONE_COMMERCIAL.tel}`}>{PHONE_COMMERCIAL.label}</a>.</p></div></details>
-          <details><summary>Comment commander <ChevronDown size={18} aria-hidden="true" /></summary><div className={styles.content}><ol><li>Choisissez la quantité et ajoutez le produit au panier.</li><li>Renseignez vos informations de livraison.</li><li>Choisissez un moyen de paiement proposé.</li><li>Vérifiez le récapitulatif puis confirmez votre commande.</li></ol><Link href="/panier">Voir mon panier <ArrowUpRight size={14} aria-hidden="true" /></Link></div></details>
+          <details><summary>Livraison <ChevronDown size={18} aria-hidden="true" /></summary><div className={styles.content}><p>Les frais de livraison vous sont confirmés sur WhatsApp, avant l’envoi. Vous payez à la livraison. Pour toute question, notre équipe est joignable au <a href={`tel:${PHONE_COMMERCIAL.tel}`}>{PHONE_COMMERCIAL.label}</a>.</p></div></details>
+          <details><summary>Comment commander <ChevronDown size={18} aria-hidden="true" /></summary><div className={styles.content}><ol><li>Appuyez sur « Commander sur WhatsApp ».</li><li>Indiquez la quantité, votre numéro et votre adresse ou quartier.</li><li>Vérifiez le récapitulatif, puis envoyez le message sur WhatsApp.</li><li>Notre équipe confirme la livraison avec vous. Vous payez à la réception.</li></ol><Link href="/panier">Voir mon panier <ArrowUpRight size={14} aria-hidden="true" /></Link></div></details>
         </div>
       </section>
-      <Link href={`/${product.category}`} className={styles.back}><ArrowLeft size={16} aria-hidden="true" />Retour à l’univers {categoryTitle}</Link>
+      <Link href={`/${product.category}`} className={styles.back}><ArrowLeft size={16} aria-hidden="true" />Retour au rayon {categoryTitle}</Link>
     </div>
   </main>;
 }

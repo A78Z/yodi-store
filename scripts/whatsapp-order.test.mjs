@@ -6,7 +6,7 @@ import { SITE_URL } from '../lib/site.ts';
 
 const product = { _id: '6939bdf396e4c874c38c2e65', category: 'huile', subCategory: 'cheveux' };
 const publicUrl = new URL(productHref(product), SITE_URL).href;
-const fields = { phoneCountry: 'SN', phone: '77 000 00 00', street: 'Rue de démonstration', city: 'Dakar', deliveryCountry: 'Sénégal', customerName: '', note: '', quantity: 2 };
+const fields = { phoneCountry: 'SN', phone: '77 000 00 00', address: 'Rue de démonstration, Dakar', deliveryCountry: 'Sénégal', customerName: '', note: '', quantity: 2 };
 const order = { name: 'Huile de Cheveux', displayedPrice: formatMoney(discountedPrice(7989, 15), 'XOF', 625), displayedSubtotal: formatMoney(discountedPrice(7989, 15) * 2, 'XOF', 625), publicProductUrl: publicUrl, fields, maxQuantity: 3 };
 
 test('Senegal accepts nine digits with or without country prefix and rejects incomplete or malformed input', () => {
@@ -21,8 +21,8 @@ test('Canada validates ten-digit numbers independently from Senegal', () => {
 
 test('required phone and individual address fields produce precise errors, optional fields are optional', () => {
   assert.deepEqual(validateWhatsAppOrder(fields, 3), {});
-  const errors = validateWhatsAppOrder({ ...fields, phone: '', street: '', city: '', deliveryCountry: '' }, 3);
-  assert.deepEqual(Object.keys(errors), ['phone', 'street', 'city', 'deliveryCountry']);
+  const errors = validateWhatsAppOrder({ ...fields, phone: '', address: '', deliveryCountry: 'France' }, 3);
+  assert.deepEqual(Object.keys(errors), ['phone', 'address', 'deliveryCountry']);
 });
 
 test('quantities must be whole units within remaining stock, unavailable products cannot proceed', () => {
@@ -37,12 +37,12 @@ test('final message includes commercial number, normalized contact, address, qua
   const text = url.searchParams.get('text');
   assert.ok(text.includes('Quantité : 2'));
   assert.ok(text.includes(`Prix unitaire : ${order.displayedPrice}`));
-  assert.ok(text.includes(`Sous-total produits : ${order.displayedSubtotal}`));
+  assert.ok(text.includes(`Total : ${order.displayedSubtotal} (hors livraison)`));
   assert.ok(text.includes('Téléphone du client : +221770000000'));
   assert.ok(text.includes('Adresse de livraison : Rue de démonstration, Dakar, Sénégal'));
   assert.ok(text.includes(`Lien du produit : ${publicUrl}`));
   assert.ok(text.endsWith("Merci de me confirmer la disponibilité et le montant total avec livraison."));
-  assert.ok(text.includes('Livraison : frais à confirmer'));
+  assert.ok(text.includes('Livraison : à confirmer'));
   assert.ok(!text.includes('Nom :'));
   assert.ok(!text.includes('Note :'));
 });
@@ -54,11 +54,11 @@ test('USD totals retain precision until display rather than multiplying rounded 
   const href = whatsappOrderHref({ ...order, displayedPrice, displayedSubtotal });
   const text = new URL(href).searchParams.get('text');
   assert.ok(text.includes('Prix unitaire : 10.87 USD'));
-  assert.ok(text.includes('Sous-total produits : 21.73 USD'));
+  assert.ok(text.includes('Total : 21.73 USD (hors livraison)'));
 });
 
 test('final message preserves accents, multiline notes and special characters with encodeURIComponent', () => {
-  const custom = { ...order, name: 'Baume réparateur & éclat #1', fields: { ...fields, phoneCountry: 'CA', phone: '8195550123', customerName: ' Démonstration ', note: 'Repère & entrée #2\nAprès 18h', deliveryCountry: 'Canada', city: 'Montréal' } };
+  const custom = { ...order, name: 'Baume réparateur & éclat #1', fields: { ...fields, phoneCountry: 'CA', phone: '8195550123', customerName: ' Démonstration ', note: 'Repère & entrée #2\nAprès 18h', deliveryCountry: 'Canada', address: 'Montréal' } };
   const href = whatsappOrderHref(custom);
   const message = new URL(href).searchParams.get('text');
   assert.equal(href, `https://wa.me/221780128486?text=${encodeURIComponent(message)}`);
@@ -83,7 +83,7 @@ test('final message exactly matches the requested multiline template and never u
   assert.equal(new URL(href).searchParams.get('text'), [
     'Bonjour Yodi-K, je souhaite passer une commande.', '',
     `Produit : ${order.name}`, 'Quantité : 2', `Prix unitaire : ${order.displayedPrice}`,
-    `Sous-total produits : ${order.displayedSubtotal}`, 'Livraison : frais à confirmer', `Lien du produit : ${publicUrl}`, '',
+    `Total : ${order.displayedSubtotal} (hors livraison)`, 'Livraison : à confirmer', `Lien du produit : ${publicUrl}`, '',
     'Nom : Démonstration', 'Téléphone du client : +221770000000', 'Adresse de livraison : Rue de démonstration, Dakar, Sénégal',
     'Note : Un repère & entrée #2', '', 'Merci de me confirmer la disponibilité et le montant total avec livraison.',
   ].join('\n'));

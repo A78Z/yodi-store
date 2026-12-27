@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import type { IProduct } from "@/lib/models/product";
-import HomeProductCard from "@/components/home/HomeProductCard";
+import HomeProductTile from "@/components/home/HomeProductTile";
 import styles from "./ProductCategory.module.css";
 
 interface PaginationInfo {
@@ -86,12 +86,11 @@ export default function ProductCategory({ category, title, initialData, subcateg
     <main className={styles.page}>
       <div className={styles.container}>
         <nav aria-label="Fil d’Ariane" className={styles.breadcrumb}>
-          <ol><li><Link href="/">Accueil</Link></li><li><ChevronRight size={12} aria-hidden="true" /><Link href="/categories">Boutique</Link></li><li><ChevronRight size={12} aria-hidden="true" /><span aria-current="page">{title}</span></li></ol>
+          <ol><li><Link href="/">Accueil</Link></li><li><ChevronRight size={12} aria-hidden="true" /><Link href="/categories">Rayons</Link></li><li><ChevronRight size={12} aria-hidden="true" /><span aria-current="page">{title}</span></li></ol>
         </nav>
 
         <header className={styles.heading}>
-          <div><p className={styles.eyebrow}>Maison Yodi-K · La boutique</p><h1>{title}</h1></div>
-          <div className={styles.intro}><p>Explorez nos soins, à votre rythme.</p><Link href="/categories">Tous nos univers <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+          <h1>{title}</h1>
         </header>
 
         <section aria-label="Catalogue et filtres" className={styles.catalog}>
@@ -124,7 +123,7 @@ export default function ProductCategory({ category, title, initialData, subcateg
           </div>
 
           <ul className={styles.grid} aria-label="Produits" aria-busy={loadingMore}>
-            {displayed.map((product, index) => <li key={String(product._id)}><HomeProductCard product={product} priority={index < 2} /></li>)}
+            {displayed.map((product, index) => <li key={String(product._id)}><HomeProductTile product={product} priority={index < 2} /></li>)}
           </ul>
 
           {displayed.length === 0 && <div className={styles.empty}>

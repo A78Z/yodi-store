@@ -1,7 +1,7 @@
-.page { background: #faf7f2; color: #302820; padding: 0 24px 100px; font-family: var(--font-dm-sans), sans-serif; min-height: 65vh; }
-.container { max-width: 1200px; margin: 0 auto; }
+.page { color: #302820; padding: 0 28px 64px; font-family: var(--font-dm-sans), sans-serif; min-height: 65vh; }
+.container { min-width: 0; }
 .page :is(a, button, summary):focus-visible, .lightbox :is(a, button):focus-visible { outline: 2px solid #80513f; outline-offset: 4px; border-radius: 4px; }
-.breadcrumb { padding: 28px 0 36px; color: #68594e; font-size: 12px; line-height: 1.7; }
+.breadcrumb { padding: 24px 0; color: #68594e; font-size: 12px; line-height: 1.7; }
 .breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; list-style: none; padding: 0; margin: 0; }
 .breadcrumb li { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
 .breadcrumb svg { flex-shrink: 0; }
@@ -12,7 +12,7 @@
 .eyebrow { display: inline-flex; align-items: center; min-height: 28px; text-transform: uppercase; letter-spacing: .16em; color: #80513f; font-size: 11px; font-weight: 500; margin: 0 0 10px; }
 .identity h1 { font-family: var(--font-fraunces-serif), serif; font-size: clamp(36px, 4vw, 52px); line-height: 1.12; letter-spacing: -.025em; font-weight: 400; margin: 0; overflow-wrap: anywhere; }
 .gallery { grid-area: gallery; position: sticky; top: 24px; }
-.photo { display: block; position: relative; width: 100%; aspect-ratio: 4 / 5; border: 1px solid #e8ded5; border-radius: 12px; overflow: hidden; background: #efe6dd; cursor: zoom-in; }
+.photo { display: block; position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: calc(100dvh - 48px); border: 1px solid #e8ded5; border-radius: 12px; overflow: hidden; background: #efe6dd; cursor: zoom-in; }
 .photo:disabled { cursor: default; }
 .productImage { object-fit: contain; }
 .zoomHint { position: absolute; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; background: rgb(255 255 255 / 94%); padding: 10px 14px; border-radius: 24px; color: #544639; font-size: 12px; min-height: 40px; }
@@ -36,9 +36,9 @@
 .quantity button:disabled { color: #9b8d81; cursor: default; }
 .quantity output { min-width: 42px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
 .quantity button:focus-visible { outline-offset: -5px; }
-.add { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; width: 100%; border-radius: 28px; padding: 14px 20px; background: #80513f; color: white; font-size: 15px; font-weight: 500; cursor: pointer; transition: background 180ms ease; }
-.add:hover:not(:disabled) { background: #654030; }
-.add:disabled { cursor: default; background: #e8ded5; color: #68594e; }
+.add { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; width: 100%; border-radius: 28px; padding: 14px 20px; border: 1px solid #80513f; margin-top: 10px; background: #fff; color: #80513f; font-size: 15px; font-weight: 500; cursor: pointer; transition: background 180ms ease; }
+.add:hover:not(:disabled) { background: #f5ece3; }
+.add:disabled { border-color: transparent; cursor: default; background: #e8ded5; color: #68594e; }
 .feedback { font-size: 12px; color: #4f6142; min-height: 20px; margin: 8px 0; }
 .delivery { display: flex; align-items: flex-start; gap: 12px; border-top: 1px solid #e8ded5; border-bottom: 1px solid #e8ded5; padding: 20px 0; margin-top: 24px; color: #68594e; }
 .delivery > svg { flex-shrink: 0; color: #80513f; }
@@ -84,13 +84,13 @@
 @keyframes product-pulse { 50% { opacity: .5; } }
 @media (max-width: 900px) { .hero { gap: 0 32px; } }
 @media (max-width: 767px) {
-  .page { padding: 0 16px 100px; }
-  .breadcrumb { padding: 20px 0 24px; font-size: 11px; }
+  .page { padding: 0 16px 48px; }
+  .breadcrumb { padding: 14px 0 12px; font-size: 11px; }
   .breadcrumb ol { gap: 4px 8px; }
   .breadcrumb li { gap: 8px; }
-  .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "identity" "gallery" "purchase"; gap: 24px; }
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "identity" "gallery" "purchase"; gap: 14px; }
   .identity { padding: 0; margin: 0; }
-  .identity h1 { font-size: 36px; }
+  .identity h1 { font-size: 30px; }
   .eyebrow { font-size: 10px; letter-spacing: .13em; margin-bottom: 8px; }
   .gallery { position: static; }
   .photo { aspect-ratio: 1 / 1; }

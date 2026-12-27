@@ -218,7 +218,7 @@ const Hero = () => {
                         Voir le panier
                       </Link>
                       <Link
-                        href="/checkout"
+                        href="/panier"
                         className="flex-1 py-2.5 text-center text-sm font-semibold text-white bg-[#A36F5E] rounded-full hover:bg-[#916253] transition-colors duration-300"
                       >
                         Commander

@@ -8,33 +8,36 @@ import {
   Playfair_Display,
 } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import Hero from "@/components/Hero";
+import ShopShell from "@/components/shop/ShopShell";
 import { Toaster } from "sonner";
 import { ProviderSession } from "@/components/ProviderSession";
 import MetaPixel from "@/components/MetaPixel";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import { SITE_URL } from "@/lib/site";
+import { getMenuCategories } from "@/lib/menu-categories";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
+  preload: false, // anciens écrans seulement : ne ralentit pas la boutique
   subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  preload: false, // anciens écrans seulement : ne ralentit pas la boutique
   subsets: ["latin"],
 });
 
 const josefinSans = Josefin_Sans({
   variable: "--font-josefin-sans",
+  preload: false, // anciens écrans seulement : ne ralentit pas la boutique
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
 });
 
 const playfairDisplay = Playfair_Display({
   variable: "--font-playfair-display",
+  preload: false, // anciens écrans seulement : ne ralentit pas la boutique
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
@@ -99,29 +102,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const categories = await getMenuCategories();
   return (
     <html lang="fr">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${josefinSans.variable} ${playfairDisplay.variable} ${fraunces.variable} ${dmSans.variable} antialiased bg-white h-full`}
+        className={`${geistSans.variable} ${geistMono.variable} ${josefinSans.variable} ${playfairDisplay.variable} ${fraunces.variable} ${dmSans.variable} antialiased`}
       >
         {/* Le fallback noscript du Pixel contient une image : il doit rester
-            dans body pour que le navigateur conserve la structure SSR. */}
-        <MetaPixel />
+            dans body pour que le navigateur conserve la structure SSR.
+            Production uniquement : les essais ne doivent pas fausser les statistiques. */}
+        {process.env.VERCEL_ENV === "production" && <MetaPixel />}
         <ProviderSession>
           <Toaster />
-          {/* Header complet en UN seul bloc, NON sticky : il défile avec la page
-              (espace visuel récupéré). z-40 conservé pour la hiérarchie des dropdowns. */}
-          <div className="relative z-40 bg-white">
-            <Header />
-            <Hero />
-          </div>
-          {children}
-          <Footer />
+          <ShopShell categories={categories}>{children}</ShopShell>
           <ScrollToTopButton />
         </ProviderSession>
       </body>

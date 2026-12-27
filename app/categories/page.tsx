@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/categories" },
 };
 
-export default async function CategoriesPage() {
+async function Categories() {
   let unavailable = false;
   const univers = await getVisibleUnivers().catch((error) => {
     console.error("Error fetching visible categories:", error);
@@ -90,4 +91,10 @@ export default async function CategoriesPage() {
       }) }} />
     </main>
   );
+}
+
+// Le contenu arrive en flux : isolé dans Suspense, il s'active sans gêner le menu
+// (sinon React signale parfois l'erreur 418).
+export default function CategoriesPage() {
+  return <Suspense fallback={<main className={styles.page} style={{ minHeight: "100dvh" }} aria-busy="true" />}><Categories /></Suspense>;
 }

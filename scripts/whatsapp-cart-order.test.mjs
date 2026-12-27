@@ -4,7 +4,7 @@ import { validateWhatsAppCartOrder, whatsappCartOrderHref } from '../lib/whatsap
 import { cartTotals, discountedPrice, formatMoney, productHref } from '../lib/pricing.ts';
 import { SITE_URL } from '../lib/site.ts';
 
-const fields = { phoneCountry: 'SN', phone: '77 000 00 00', street: 'Rue de démonstration', city: 'Dakar', deliveryCountry: 'Sénégal', customerName: '', note: '', quantity: 1 };
+const fields = { phoneCountry: 'SN', phone: '77 000 00 00', address: 'Rue de démonstration, Dakar', deliveryCountry: 'Sénégal', customerName: '', note: '', quantity: 1 };
 const products = [
   { _id: 'barbe', title: 'Huile de Barbe', category: 'huile', subCategory: 'huile-barbe', price: 7989, discount: 15, quantity: 2, stock: 2 },
   { _id: 'locks', title: 'Huile Locks', category: 'huile', subCategory: 'huile-cheveux', price: 8000, quantity: 1, stock: 10 },
@@ -29,10 +29,10 @@ test('cart request retains every product, its quantity, discounted prices, line 
   for (const [index, line] of order.lines.entries()) {
     assert.ok(message.includes(`Produit ${index + 1} : ${line.name}\nQuantité : ${line.quantity}\nPrix unitaire : ${line.displayedPrice}\nTotal produit : ${line.displayedLineTotal}\nLien du produit : ${line.publicProductUrl}`));
   }
-  assert.ok(message.includes(`Sous-total produits : ${order.displayedSubtotal}`));
+  assert.ok(message.includes(`Total : ${order.displayedSubtotal} (hors livraison)`));
   assert.equal(order.displayedSubtotal.replace(/\s/g, ' '), '21 581 FCFA');
   assert.equal(message.match(/Téléphone du client :/g).length, 1);
-  assert.ok(message.includes('Livraison : frais à confirmer'));
+  assert.ok(message.includes('Livraison : à confirmer'));
 });
 
 test('cart USD amounts use the displayed currency and aggregate before rounding', () => {
@@ -40,7 +40,7 @@ test('cart USD amounts use the displayed currency and aggregate before rounding'
   const message = new URL(whatsappCartOrderHref(order)).searchParams.get('text');
   assert.ok(message.includes('Prix unitaire : 10.87 USD'));
   assert.ok(message.includes('Total produit : 21.73 USD'));
-  assert.ok(message.includes('Sous-total produits : 34.53 USD'));
+  assert.ok(message.includes('Total : 34.53 USD (hors livraison)'));
   assert.ok(!message.includes('FCFA'));
 });
 

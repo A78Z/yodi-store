@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FaFacebook, FaInstagram, FaTiktok, FaSnapchat, FaWhatsapp } from "react-icons/fa";
-import { ArrowUpRight, CreditCard, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, MessageCircle, Phone, Truck } from "lucide-react";
 import type { UniversAffiche } from "@/lib/catalog";
 import { CONTACT_EMAIL, PHONE_CA, PHONE_COMMERCIAL, PHONE_SN, WHATSAPP } from "@/lib/site";
 import HomeMediaGallery, { type HomeGalleryMedia } from "@/components/home/HomeMediaGallery";
@@ -65,10 +65,9 @@ const HomeFooter = ({ univers, facebookMedia = [], galleryLabel }: { univers: Un
             </ul>
           </nav>
 
-          <nav aria-label="Informations et compte" className={styles.navigation}>
+          <nav aria-label="Informations" className={styles.navigation}>
             <h2>À vos côtés</h2>
             <ul>
-              <li><Link href="/profile">Mon compte</Link></li>
               <li><Link href="/panier">Mon panier</Link></li>
               <li><Link href="/condition-dutilisations">Conditions générales de vente</Link></li>
             </ul>
@@ -93,12 +92,9 @@ const HomeFooter = ({ univers, facebookMedia = [], galleryLabel }: { univers: Un
 
         <div className={styles.bottom}>
           <div className={styles.payments}>
-            <p>Moyens de paiement</p>
-            <ul aria-label="Moyens de paiement">
-              <li><Image src="/wave.png" alt="Wave" width={120} height={48} /></li>
-              <li><Image src="/orange-money.png" alt="Orange Money" width={120} height={48} /></li>
-              <li><CreditCard aria-hidden="true" /><span>Carte bancaire</span></li>
-              <li><span>Espèces</span></li>
+            <p>Paiement</p>
+            <ul aria-label="Moyen de paiement disponible">
+              <li><Truck aria-hidden="true" /><span>Paiement à la livraison</span></li>
             </ul>
           </div>
           <p className={styles.copyright}>© {new Date().getFullYear()} Yodi-K<br />Tous droits réservés.</p>

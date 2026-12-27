@@ -1,0 +1,9 @@
+.page { padding:12px 16px 40px; color:#302820; font-family:var(--font-dm-sans),sans-serif; }
+.heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 24px; margin-bottom:12px; }
+.heading h1 { margin:0; font:400 24px/1.25 var(--font-fraunces-serif),serif; letter-spacing:-.02em; }
+.heading p { margin:0; font-size:12.5px; line-height:1.6; color:#68594e; }
+.empty { padding:56px 20px; border:1px solid #e3d5c9; border-radius:18px; background:#fff; text-align:center; }
+.empty h2 { margin:0 0 12px; font:400 28px/1.25 var(--font-fraunces-serif),serif; }
+.empty p { margin:0; font-size:15px; line-height:1.7; color:#68594e; }
+.empty a { color:#80513f; text-decoration:underline; text-underline-offset:4px; }
+@media(min-width:761px) { .page { padding:24px 28px 56px; } .heading { margin-bottom:20px; } .heading h1 { font-size:34px; } .heading p { font-size:14px; } }

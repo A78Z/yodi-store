@@ -10,7 +10,9 @@ import { cartTotals, discountedPrice, formatMoney, productHref } from "@/lib/pri
 import { formatProductName } from "@/lib/format";
 import { remainingProductQuantity } from "@/lib/product-quantity";
 import { SITE_URL } from "@/lib/site";
-import { normalizeOrderPhone, validWhatsAppProductLink, validateWhatsAppOrder, validateWhatsAppCartOrder, whatsappOrderHref, whatsappCartOrderHref, type PhoneCountry, type WhatsAppOrderErrors, type WhatsAppOrderFields } from "@/lib/whatsapp-order";
+import { newRequestId, saveWhatsAppRequest } from "@/lib/save-whatsapp-request";
+import { DELIVERY_COUNTRIES, normalizeOrderPhone, validWhatsAppProductLink, validateWhatsAppOrder, validateWhatsAppCartOrder, whatsappOrderHref, whatsappCartOrderHref, type PhoneCountry, type WhatsAppOrderErrors, type WhatsAppOrderFields } from "@/lib/whatsapp-order";
+import Flag from "@/components/home/Flag";
 import type { WhatsAppOrderButtonProps } from "./WhatsAppOrderButton";
 import styles from "./WhatsAppOrderForm.module.css";
 
@@ -21,10 +23,10 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
   const id = useId();
   const currency = useStore(state => state.selectedCurrency);
   const usdRate = useStore(state => state.usdRate);
-  const inCart = useStore(state => state.carts.filter(item => item.id === String(product?._id)).reduce((sum, item) => sum + item.quantity, 0));
-  const maxQuantity = !product || product.disponible === false ? 0 : remainingProductQuantity(product.stock, inCart);
+  // Commande directe : indépendante du panier, seule la quantité en stock compte.
+  const maxQuantity = !product || product.disponible === false ? 0 : remainingProductQuantity(product.stock, 0);
   const [fields, setFields] = useState<WhatsAppOrderFields>({
-    phoneCountry: "SN", phone: "", street: "", city: "", deliveryCountry: "Sénégal", customerName: "", note: "",
+    phoneCountry: "SN", phone: "", address: "", deliveryCountry: "Sénégal", customerName: "", note: "",
     quantity: Math.max(1, Math.min(Math.floor(cartMode ? 1 : props.initialQuantity ?? 1) || 1, Math.max(1, maxQuantity))),
   });
   const [step, setStep] = useState<1 | 2>(1);
@@ -32,6 +34,8 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [cartQuantities, setCartQuantities] = useState<Record<string, number>>(() => Object.fromEntries((cartItems ?? []).map(item => [item.id, item.quantity])));
   const [optionalOpen, setOptionalOpen] = useState(false);
+  const [countryChosen, setCountryChosen] = useState(false);
+  const requestId = useRef("");
   const phoneRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -60,6 +64,10 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
   function update<Key extends keyof WhatsAppOrderFields>(key: Key, value: WhatsAppOrderFields[Key]) {
     setFields(previous => ({ ...previous, [key]: value }));
   }
+  function changePhoneCountry(phoneCountry: PhoneCountry) {
+    // Le pays de livraison suit l'indicatif tant que le client ne l'a pas choisi lui-même.
+    setFields(previous => ({ ...previous, phoneCountry, deliveryCountry: countryChosen ? previous.deliveryCountry : phoneCountry === "SN" ? "Sénégal" : "Canada" }));
+  }
   function validate() {
     const nextErrors = cartMode ? validateWhatsAppCartOrder(fields, messageLines) : validateWhatsAppOrder(fields, maxQuantity);
     if (messageLines.some(line => !validWhatsAppProductLink(line.name, line.publicProductUrl))
@@ -77,13 +85,20 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
   }
   function continueOrder(event: FormEvent) {
     event.preventDefault();
-    if (validate()) setStep(2);
+    if (!validate()) return;
+    requestId.current = newRequestId(); // un récapitulatif = une demande, même en cas de double clic
+    setStep(2);
   }
   function openWhatsApp() {
     if (!validate()) return;
     const href = cartMode ? whatsappCartOrderHref({ lines: messageLines, displayedSubtotal: subtotal, fields })
       : whatsappOrderHref({ name: messageLines[0].name, displayedPrice: messageLines[0].displayedPrice, displayedSubtotal: subtotal,
         publicProductUrl: messageLines[0].publicProductUrl, fields, maxQuantity });
+    const { phoneCountry, phone, address, deliveryCountry, customerName, note } = fields;
+    saveWhatsAppRequest({
+      requestId: requestId.current, currency, phoneCountry, phone, address, deliveryCountry, customerName, note,
+      items: lines.map(line => ({ id: line.id, quantity: line.quantity })),
+    });
     window.location.assign(href);
   }
   const error = (field: keyof WhatsAppOrderErrors) => errors[field] ? <p id={`${id}-${field}-error`} className={styles.error} role="alert">{errors[field]}</p> : null;
@@ -92,8 +107,8 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
   return <form ref={formRef} className={styles.form} onSubmit={continueOrder} noValidate>
     <header className={styles.header}>
       <p className={styles.eyebrow}>Yodi-K · Étape {step}/2</p>
-      <DialogTitle ref={headingRef} tabIndex={-1} className={styles.title}>{step === 1 ? "Vos coordonnées" : "Votre récapitulatif"}</DialogTitle>
-      <DialogDescription className={styles.description}>{step === 1 ? "Prépare ta demande, notre équipe te répondra sur WhatsApp." : "Vérifie les informations avant d’ouvrir WhatsApp."}</DialogDescription>
+      <DialogTitle ref={headingRef} tabIndex={-1} className={styles.title}>{step === 1 ? "Ta commande" : "Ton récapitulatif"}</DialogTitle>
+      <DialogDescription className={styles.description}>{step === 1 ? "Sans compte ni email. Notre équipe te répond sur WhatsApp." : "Vérifie les informations avant d’ouvrir WhatsApp."}</DialogDescription>
       <DialogClose asChild><button type="button" className={styles.close} aria-label="Fermer la demande WhatsApp"><X size={24} aria-hidden="true" /></button></DialogClose>
     </header>
 
@@ -121,14 +136,14 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
         })}
       </div>
       {lines.length === 0 && <p className={styles.error} role="alert">Le panier est vide.</p>}
-      {cartMode && step === 1 && <p className={styles.help}>Les ajustements de quantité restent propres à cette demande WhatsApp.</p>}
+      {cartMode && step === 1 && <p className={styles.help}>Changer une quantité ici ne modifie pas ton panier.</p>}
       {error("quantity")}
 
       {step === 1 ? <>
         <div className={styles.field}>
           <label htmlFor={`${id}-phone`}><Phone size={19} aria-hidden="true" />Ton numéro <span>*</span></label>
           <div className={styles.phoneRow}>
-            <select aria-label="Indicatif du téléphone" value={fields.phoneCountry} onChange={event => update("phoneCountry", event.target.value as PhoneCountry)}>
+            <select aria-label="Indicatif du téléphone" value={fields.phoneCountry} onChange={event => changePhoneCountry(event.target.value as PhoneCountry)}>
               <option value="SN">🇸🇳 +221</option><option value="CA">🇨🇦 +1</option>
             </select>
             <input ref={phoneRef} id={`${id}-phone`} name="phone" type="tel" inputMode="tel" autoComplete="off" required maxLength={25}
@@ -137,18 +152,13 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
           </div>
           <p id={`${id}-phone-help`} className={styles.help}>Ce numéro permettra de te contacter pour la livraison.</p>{error("phone")}
         </div>
-        <fieldset className={styles.address}>
-          <legend><MapPin size={19} aria-hidden="true" />Adresse de livraison <span>*</span></legend>
-          <p className={styles.help}>Saisie manuelle · indique ton quartier ou ta rue, ta ville et ton pays.</p>
-          <div className={styles.field}>
-            <label htmlFor={`${id}-street`}>Quartier ou rue *</label>
-            <input id={`${id}-street`} name="street" required autoComplete="off" maxLength={240} placeholder="Ton quartier, ta rue, un repère…" value={fields.street} onChange={event => update("street", event.target.value)} {...invalid("street")} />{error("street")}
+        <div className={styles.field}>
+          <label htmlFor={`${id}-address`}><MapPin size={19} aria-hidden="true" />Adresse ou quartier <span>*</span></label>
+          <input id={`${id}-address`} name="address" autoComplete="off" required maxLength={240} placeholder={fields.deliveryCountry === "Canada" ? "Ex. 12 rue Principale, Gatineau" : "Ex. Mermoz, Dakar"} value={fields.address} onChange={event => update("address", event.target.value)} {...invalid("address")} />{error("address")}
+          <div className={styles.countries} role="radiogroup" aria-label="Pays de livraison">
+            {DELIVERY_COUNTRIES.map(country => <label key={country}><input type="radio" name={`${id}-country`} value={country} checked={fields.deliveryCountry === country} onChange={() => { setCountryChosen(true); update("deliveryCountry", country); }} /><Flag country={country === "Canada" ? "CA" : "SN"} />{country}</label>)}
           </div>
-          <div className={styles.addressRow}>
-            <div className={styles.field}><label htmlFor={`${id}-city`}>Ville *</label><input id={`${id}-city`} name="city" required autoComplete="off" maxLength={100} placeholder="Ta ville" value={fields.city} onChange={event => update("city", event.target.value)} {...invalid("city")} />{error("city")}</div>
-            <div className={styles.field}><label htmlFor={`${id}-country`}>Pays *</label><input id={`${id}-country`} name="country" required autoComplete="off" maxLength={80} value={fields.deliveryCountry} onChange={event => update("deliveryCountry", event.target.value)} {...invalid("deliveryCountry")} />{error("deliveryCountry")}</div>
-          </div>
-        </fieldset>
+        </div>
         <div className={styles.optional}>
           <button type="button" className={styles.optionalToggle} aria-expanded={optionalOpen} aria-controls={`${id}-optional`} onClick={() => setOptionalOpen(value => !value)}>Ajouter mon nom ou un mot pour le vendeur <ChevronDown size={18} aria-hidden="true" /></button>
           {optionalOpen && <div id={`${id}-optional`} className={styles.optionalFields}>
@@ -159,22 +169,23 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
       </> : <>
         <dl className={styles.recap}>
           {!cartMode && <div><dt>Prix unitaire</dt><dd>{lines[0]?.displayedPrice}</dd></div>}
-          <div><dt>Sous-total produits</dt><dd>{subtotal}</dd></div>
+          <div><dt>Livraison</dt><dd>À confirmer avec toi</dd></div>
+          <div><dt>Paiement</dt><dd>À la livraison</dd></div>
           <div><dt>Téléphone</dt><dd>{normalizeOrderPhone(fields.phone, fields.phoneCountry)}</dd></div>
-          <div><dt>Adresse de livraison</dt><dd>{fields.street.trim()}<br />{fields.city.trim()}, {fields.deliveryCountry.trim()}</dd></div>
+          <div><dt>Adresse de livraison</dt><dd>{fields.address.trim()}, {fields.deliveryCountry}</dd></div>
           {fields.customerName.trim() && <div><dt>Ton nom</dt><dd>{fields.customerName.trim()}</dd></div>}
           {fields.note.trim() && <div><dt>Un mot pour le vendeur</dt><dd>{fields.note.trim()}</dd></div>}
         </dl>
-        <p className={styles.notice}>Cette demande ne confirme ni achat ni paiement. Tu pourras vérifier le message et l’envoyer toi-même dans WhatsApp.</p>
+        <p className={styles.notice}>WhatsApp s’ouvre avec ton message déjà écrit : il te reste à appuyer sur envoyer. Rien n’est payé maintenant.</p>
       </>}
     </div>
 
     <footer className={styles.footer}>
-      <div className={styles.total}><span>Sous-total produits</span><strong aria-live="polite">{subtotal}</strong></div>
-      <p className={styles.fees}>Frais de livraison à confirmer</p>
+      <div className={styles.total}><span>Total des produits</span><strong aria-live="polite">{subtotal}</strong></div>
+      <p className={styles.fees}>Livraison : à confirmer</p>
       {step === 1 ? <button type="submit" className={styles.primary} disabled={unavailable}>Continuer</button> : <div className={styles.finalActions}>
         <button type="button" className={styles.modify} onClick={() => setStep(1)}>Modifier</button>
-        <button type="button" className={styles.primary} disabled={unavailable} onClick={openWhatsApp}><FaWhatsapp size={20} aria-hidden="true" />Envoyer la demande sur WhatsApp</button>
+        <button type="button" className={styles.primary} disabled={unavailable} onClick={openWhatsApp}><FaWhatsapp size={20} aria-hidden="true" />Envoyer sur WhatsApp</button>
       </div>}
     </footer>
   </form>;

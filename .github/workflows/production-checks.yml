@@ -17,6 +17,8 @@ jobs:
       - run: npm ci --include=optional
       - run: node --test scripts/*.test.mjs
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
       - name: Verify production product module loads on Linux
         shell: bash
         run: |
