@@ -7,7 +7,6 @@ import { FaWhatsapp } from "react-icons/fa";
 import { Content as DialogContent } from "@radix-ui/react-dialog";
 import { Dialog, DialogOverlay, DialogPortal, DialogTrigger } from "@/components/ui/dialog";
 import WhatsAppOrderForm from "./WhatsAppOrderForm";
-import styles from "./WhatsAppOrderButton.module.css";
 import formStyles from "./WhatsAppOrderForm.module.css";
 
 export type WhatsAppOrderProduct = Pick<IProduct, "price" | "discount" | "stock" | "disponible" | "imageUrl" | "category" | "subCategory"> & { _id: unknown };
@@ -39,8 +38,8 @@ export default function WhatsAppOrderButton(props: WhatsAppOrderButtonProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button type="button" className={`${styles.button} ${props.className ?? ""}`} aria-label={cartMode ? "Commander tout le panier sur WhatsApp" : `Commander sur WhatsApp : ${props.name}`}>
-          <FaWhatsapp size={19} aria-hidden="true" />
+        <button type="button" className={`bouton ${props.className ?? ""}`} aria-label={cartMode ? "Commander tout le panier sur WhatsApp" : `Commander sur WhatsApp : ${props.name}`}>
+          <FaWhatsapp size={20} aria-hidden="true" />
           <span>{props.label ?? "Commander sur WhatsApp"}</span>
         </button>
       </DialogTrigger>

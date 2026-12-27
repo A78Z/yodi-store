@@ -1,17 +1,21 @@
 import type { NextConfig } from "next";
 
+// Pages supprimées avec les comptes et le paiement en ligne. Redirections
+// temporaires (307) : les navigateurs ne les gardent pas si l'on revient en arrière.
+const HOME = ["/connexion", "/inscription", "/mot-de-passe-oublie", "/reset-password", "/profile", "/profile/:path*"];
+
 const nextConfig: NextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  typescript: { ignoreBuildErrors: false },
+  eslint: { ignoreDuringBuilds: true },
   poweredByHeader: false,
-  // La commande passe par WhatsApp, sans compte. L'ancienne page app/checkout est
-  // conservée mais n'est plus servie. Redirection temporaire : réversible.
+  // Dossier du projet, dit clairement : dans un worktree, Next.js remonterait au dossier parent.
+  turbopack: { root: process.cwd() },
+  outputFileTracingRoot: process.cwd(),
   async redirects() {
-    return [{ source: "/checkout", destination: "/panier", permanent: false }];
+    return [
+      ...HOME.map(source => ({ source, destination: "/", permanent: false })),
+      { source: "/checkout/:path*", destination: "/panier", permanent: false },
+    ];
   },
 };
 

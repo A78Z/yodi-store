@@ -1,0 +1,8 @@
+.legal { max-width:72ch; }
+.legal section { margin-top:40px; }
+.legal h2 { margin-bottom:14px; font-size:clamp(25px,2.6vw,36px); }
+.legal :is(p,li) { line-height:1.7; }
+.legal :is(p,ul) + :is(p,ul) { margin-top:14px; }
+.legal ul { display:grid; gap:8px; padding-left:22px; list-style:disc; }
+.legal li::marker { color:var(--brun); }
+.date { color:var(--doux); }

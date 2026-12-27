@@ -28,7 +28,7 @@ function uniquePhone() { // un numéro différent par test, pour retrouver sa de
 
 async function fillAndSend(page: Page, phone: string, address = "Mermoz, Dakar") {
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/email|mot de passe/i)).toHaveCount(1); // seule la phrase « Sans compte ni email »
+  await expect(dialog.getByText(/email|mot de passe/i)).toHaveCount(0);
   await dialog.getByLabel("Ton numéro").fill(phone);
   await dialog.getByLabel("Adresse ou quartier").fill(address);
   await dialog.getByRole("button", { name: "Continuer" }).click();
@@ -42,6 +42,7 @@ test("l'accueil montre les produits et les rayons sans défiler", async ({ page,
   const first = page.getByRole("button", { name: "Commander sur WhatsApp : Huile Barbe Démo" });
   await expect(first).toBeVisible();
   await expect(first).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map(animation => animation.finished))); // cartes posées
   const cards = page.getByRole("list", { name: "Produits" }).getByRole("listitem");
   const [a, b, c] = await Promise.all([0, 1, 2].map(index => cards.nth(index).boundingBox()));
   expect(b!.y).toBe(a!.y);
@@ -65,13 +66,51 @@ test("aucun texte coupé, même sur un petit téléphone et avec un panier rempl
 });
 
 test("le parcours client ne demande ni compte ni paiement en ligne", async ({ page }) => {
-  for (const path of ["/", "/huile", `/huile/huile-barbe/${id(1)}`, "/panier", "/recherche?q=huile", "/categories"]) {
+  for (const path of ["/", "/huile", `/huile/huile-barbe/${id(1)}`, "/panier", "/recherche?q=huile", "/categories", "/contact", "/condition-dutilisations", "/mentions-legales"]) {
     await page.goto(path);
-    await expect(page.locator('a[href^="/connexion"], a[href^="/profile"], a[href^="/inscription"], a[href^="/checkout"]')).toHaveCount(0);
+    await expect(page.locator('a[href^="/connexion"], a[href^="/profile"], a[href^="/inscription"], a[href^="/checkout"], a[href^="mailto:"], input[type="email"], input[type="password"]')).toHaveCount(0);
     await expect(page.getByText(/Orange Money|Paiement sécurisé|Carte bancaire|Passer à la commande/i)).toHaveCount(0);
   }
+});
+
+test("les anciennes adresses mènent à l'accueil ou au panier", async ({ page, request }) => {
+  for (const path of ["/connexion", "/inscription", "/mot-de-passe-oublie", "/reset-password", "/profile", "/profile/commandes"]) {
+    await page.goto(path);
+    await expect(page, path).toHaveURL("/");
+  }
   await page.goto("/checkout");
-  await expect(page).toHaveURL(/\/panier$/);
+  await expect(page).toHaveURL("/panier");
+  for (const path of ["auth/session", "register", "verify", "resend-code", "forgot-password", "reset-password", "user", "checkout", "order/last", "notifications/subscribe"]) {
+    expect((await request.get(`/api/${path}`)).status(), path).toBe(404);
+    expect((await request.post(`/api/${path}`, { data: {} })).status(), path).toBe(404);
+  }
+});
+
+test("le contact ouvre WhatsApp avec le message du client", async ({ page }) => {
+  const message = await catchWhatsApp(page);
+  await page.goto("/contact");
+  await page.getByRole("button", { name: "Envoyer sur WhatsApp" }).click();
+  await expect(page.getByLabel("Ton message")).toBeFocused();
+  await page.getByLabel("Ton message").fill("Le baume convient-il aux enfants ?");
+  await page.getByLabel("Ton nom, si tu veux").fill("Awa");
+  await page.getByRole("button", { name: "Envoyer sur WhatsApp" }).click();
+  expect(await message()).toBe("Bonjour Yodi-K,\n\nLe baume convient-il aux enfants ?\n\nAwa");
+});
+
+test("la photo touchée ouvre la bonne fiche, sans erreur ni débordement", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/");
+  await page.getByRole("link", { name: /Huile Barbe Démo/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Huile Barbe Démo" })).toBeVisible();
+  await page.getByRole("list").getByRole("link", { name: /Prix/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Huile Barbe Démo" })).toHaveCount(0);
+  for (const path of ["/", "/categories", "/huile", `/huile/huile-barbe/${id(1)}`, "/panier", "/contact", "/condition-dutilisations", "/mentions-legales", "/inconnu/page/absente/ici"]) {
+    await page.goto(path);
+    await expect(page.locator("h1"), path).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
+  }
+  expect(errors).toEqual([]);
 });
 
 test("commande depuis une carte : message exact et demande enregistrée", async ({ page }) => {
@@ -100,7 +139,7 @@ test("commande depuis une fiche, avec un numéro canadien", async ({ page }) => 
   await page.goto(`/huile/huile-barbe/${id(1)}`);
   await page.getByRole("button", { name: "Augmenter la quantité" }).click();
   await page.getByRole("button", { name: "Augmenter la quantité" }).click();
-  await page.getByRole("button", { name: /^Commander sur WhatsApp/ }).click();
+  await page.getByRole("button", { name: "Commander sur WhatsApp : Huile Barbe Démo" }).click();
   await page.getByLabel("Indicatif du téléphone").selectOption("CA");
   await expect(page.getByRole("radio", { name: "Canada" })).toBeChecked();
   await fillAndSend(page, "819 555 0123", "12 rue Principale, Gatineau");

@@ -60,12 +60,10 @@ export async function getProductPage(searchParams: URLSearchParams) {
     }
 
     if (subCategory) {
-      filter.$or = [
-        { subCategory: subCategory },
-        { subCategory: new RegExp(subCategory, 'i') },
-        { subCategory: new RegExp(subCategory.replace('-', ' '), 'i') },
-        { subCategory: new RegExp(subCategory.replace(' ', '-'), 'i') }
-      ];
+      // Le texte vient de l'adresse : ses caractères spéciaux sont neutralisés.
+      const escaped = subCategory.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const anySpacing = escaped.replace(/[- ]/g, "[- ]");
+      filter.$or = [{ subCategory }, { subCategory: new RegExp(anySpacing, "i") }];
     }
 
     // Filtre pour produits mis en avant (featured)

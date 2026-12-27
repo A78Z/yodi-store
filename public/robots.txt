@@ -1,26 +1,6 @@
 User-agent: *
 Allow: /
-
-# Sitemap
-Sitemap: https://yodi-k.com/sitemap.xml
-
-# Pages à ne pas indexer (authentification et profil)
-Disallow: /connexion
-Disallow: /inscription
-Disallow: /mot-de-passe-oublie
-Disallow: /profile/
 Disallow: /api/
+Allow: /api/product-images/
 
-# Pages importantes à indexer
-Allow: /
-Allow: /tisane/detox
-Allow: /savon
-Allow: /tisane/digestive
-Allow: /baume/baume-barbe
-Allow: /huile/cheveux
-Allow: /huile/huile-barbe
-Allow: /panier
-Allow: /condition-dutilisations
-
-# Crawl-delay pour éviter la surcharge
-Crawl-delay: 1
+Sitemap: https://yodi-k.com/sitemap.xml

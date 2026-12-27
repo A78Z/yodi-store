@@ -2,13 +2,13 @@ import { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Yodi Cosmetics - Parapharmacie en ligne',
-    short_name: 'Yodi Cosmetics',
-    description: 'Yodi vend des produits parapharmaceutiques et cosmétiques. Vous trouverez ici toutes sortes de produits cosmétiques à Dakar, Sénégal.',
+    name: 'Yodi-K, soins cheveux, barbe et peau',
+    short_name: 'Yodi-K',
+    description: 'Huiles, baumes et soins du corps Yodi-K, à commander sur WhatsApp au Sénégal et au Canada.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#A36F5E',
+    background_color: '#fffcf8',
+    theme_color: '#80513f',
     icons: [
       {
         src: '/logo-yodi-k.png',

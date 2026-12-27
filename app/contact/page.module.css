@@ -1,0 +1,10 @@
+.layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:clamp(40px,7vw,120px); align-items:start; }
+.form { display:grid; gap:22px; max-width:620px; }
+.error { color:var(--erreur); font-weight:500; }
+.subtitle { font-size:28px; }
+.phones { display:grid; gap:10px; margin-top:16px; }
+.phones a { display:block; padding:10px 0; }
+.phones strong { display:block; font:400 clamp(27px,3vw,46px)/1.15 var(--titre); font-variation-settings:"SOFT" 100; letter-spacing:-.015em; white-space:nowrap; }
+.phones span { display:flex; align-items:center; gap:10px; margin-top:4px; color:var(--doux); }
+.phones a:hover strong { color:var(--brun); }
+@media(max-width:860px) { .layout { grid-template-columns:minmax(0,1fr); } }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ChevronDown, MapPin, MessageCircle, Minus, Package, Phone, Plus, User, X } from "lucide-react";
+import { ChevronDown, Package, X } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { DialogClose, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import useStore from "@/lib/store-manage";
@@ -13,6 +13,7 @@ import { SITE_URL } from "@/lib/site";
 import { newRequestId, saveWhatsAppRequest } from "@/lib/save-whatsapp-request";
 import { DELIVERY_COUNTRIES, normalizeOrderPhone, validWhatsAppProductLink, validateWhatsAppOrder, validateWhatsAppCartOrder, whatsappOrderHref, whatsappCartOrderHref, type PhoneCountry, type WhatsAppOrderErrors, type WhatsAppOrderFields } from "@/lib/whatsapp-order";
 import Flag from "@/components/home/Flag";
+import QuantityPicker from "@/components/shop/QuantityPicker";
 import type { WhatsAppOrderButtonProps } from "./WhatsAppOrderButton";
 import styles from "./WhatsAppOrderForm.module.css";
 
@@ -106,14 +107,12 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
 
   return <form ref={formRef} className={styles.form} onSubmit={continueOrder} noValidate>
     <header className={styles.header}>
-      <p className={styles.eyebrow}>Yodi-K · Étape {step}/2</p>
       <DialogTitle ref={headingRef} tabIndex={-1} className={styles.title}>{step === 1 ? "Ta commande" : "Ton récapitulatif"}</DialogTitle>
-      <DialogDescription className={styles.description}>{step === 1 ? "Sans compte ni email. Notre équipe te répond sur WhatsApp." : "Vérifie les informations avant d’ouvrir WhatsApp."}</DialogDescription>
+      <DialogDescription className={styles.description}>{step === 1 ? "Étape 1 sur 2. Nous te répondons sur WhatsApp." : "Étape 2 sur 2. Vérifie avant d’ouvrir WhatsApp."}</DialogDescription>
       <DialogClose asChild><button type="button" className={styles.close} aria-label="Fermer la demande WhatsApp"><X size={24} aria-hidden="true" /></button></DialogClose>
     </header>
 
     <div className={styles.body} ref={bodyRef}>
-      {cartMode && <p className={styles.selectionLabel}>{lines.length} référence{lines.length > 1 ? "s" : ""} · {lines.reduce((sum, line) => sum + line.quantity, 0)} article{lines.reduce((sum, line) => sum + line.quantity, 0) > 1 ? "s" : ""}</p>}
       <div className={styles.productList}>
         {lines.map(line => {
           const photo = line.product.imageUrl && line.product.imageUrl !== "/logo-yodi-k.png" ? line.product.imageUrl : "";
@@ -121,15 +120,12 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
           const quantityLabel = cartMode ? ` de ${line.name}` : " de la demande";
           return <div key={line.id}>
             <div className={styles.product}>
-              <div className={styles.photo}>{photo && !failedImages[line.id] ? <Image src={photo} alt={line.name} fill sizes="72px" onError={() => setFailedImages(previous => ({ ...previous, [line.id]: true }))} /> : <Package size={26} aria-label="Photo indisponible" />}</div>
+              <div className={styles.photo}>{photo && !failedImages[line.id] ? <Image src={photo} alt="" fill sizes="72px" onError={() => setFailedImages(previous => ({ ...previous, [line.id]: true }))} /> : <Package size={26} aria-label="Photo indisponible" />}</div>
               <div className={styles.productText}><h3>{line.name}</h3><p>{line.displayedPrice} × {line.quantity}</p>
                 {cartMode && <p className={styles.linePrice}>Total : {formatMoney(discountedPrice(line.product.price, line.product.discount) * line.quantity, currency, usdRate)}</p>}
               </div>
-              {step === 1 ? <div className={styles.quantity} role="group" aria-label={cartMode ? `Quantité de ${line.name}` : "Quantité du produit"} tabIndex={-1} {...invalid("quantity")}>
-                <button type="button" aria-label={`Diminuer la quantité${quantityLabel}`} disabled={line.quantity <= 1} onClick={() => changeQuantity(line.quantity - 1)}><Minus size={17} aria-hidden="true" /></button>
-                <output aria-live="polite" aria-label={`Quantité${quantityLabel}`}>{line.quantity}</output>
-                <button type="button" aria-label={`Augmenter la quantité${quantityLabel}`} disabled={line.quantity >= line.maxQuantity} onClick={() => changeQuantity(line.quantity + 1)}><Plus size={17} aria-hidden="true" /></button>
-              </div> : <p className={styles.summaryQuantity}>Quantité : {line.quantity}</p>}
+              {step === 1 ? <QuantityPicker value={line.quantity} max={line.maxQuantity} onChange={changeQuantity} label={quantityLabel}
+                aria-label={cartMode ? `Quantité de ${line.name}` : "Quantité du produit"} tabIndex={-1} {...invalid("quantity")} /> : <p className={styles.summaryQuantity}>Quantité : {line.quantity}</p>}
             </div>
             {line.maxQuantity < 1 && <p className={styles.error} role="alert">{line.name} n’est pas disponible à la commande pour le moment.</p>}
           </div>;
@@ -140,8 +136,8 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
       {error("quantity")}
 
       {step === 1 ? <>
-        <div className={styles.field}>
-          <label htmlFor={`${id}-phone`}><Phone size={19} aria-hidden="true" />Ton numéro <span>*</span></label>
+        <div className="champ">
+          <label htmlFor={`${id}-phone`}>Ton numéro</label>
           <div className={styles.phoneRow}>
             <select aria-label="Indicatif du téléphone" value={fields.phoneCountry} onChange={event => changePhoneCountry(event.target.value as PhoneCountry)}>
               <option value="SN">🇸🇳 +221</option><option value="CA">🇨🇦 +1</option>
@@ -152,8 +148,8 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
           </div>
           <p id={`${id}-phone-help`} className={styles.help}>Ce numéro permettra de te contacter pour la livraison.</p>{error("phone")}
         </div>
-        <div className={styles.field}>
-          <label htmlFor={`${id}-address`}><MapPin size={19} aria-hidden="true" />Adresse ou quartier <span>*</span></label>
+        <div className="champ">
+          <label htmlFor={`${id}-address`}>Adresse ou quartier</label>
           <input id={`${id}-address`} name="address" autoComplete="off" required maxLength={240} placeholder={fields.deliveryCountry === "Canada" ? "Ex. 12 rue Principale, Gatineau" : "Ex. Mermoz, Dakar"} value={fields.address} onChange={event => update("address", event.target.value)} {...invalid("address")} />{error("address")}
           <div className={styles.countries} role="radiogroup" aria-label="Pays de livraison">
             {DELIVERY_COUNTRIES.map(country => <label key={country}><input type="radio" name={`${id}-country`} value={country} checked={fields.deliveryCountry === country} onChange={() => { setCountryChosen(true); update("deliveryCountry", country); }} /><Flag country={country === "Canada" ? "CA" : "SN"} />{country}</label>)}
@@ -162,8 +158,8 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
         <div className={styles.optional}>
           <button type="button" className={styles.optionalToggle} aria-expanded={optionalOpen} aria-controls={`${id}-optional`} onClick={() => setOptionalOpen(value => !value)}>Ajouter mon nom ou un mot pour le vendeur <ChevronDown size={18} aria-hidden="true" /></button>
           {optionalOpen && <div id={`${id}-optional`} className={styles.optionalFields}>
-            <div className={styles.field}><label htmlFor={`${id}-name`}><User size={18} aria-hidden="true" />Ton nom <small>facultatif</small></label><input id={`${id}-name`} name="customerName" autoComplete="off" maxLength={120} placeholder="Pour que notre équipe te reconnaisse" value={fields.customerName} onChange={event => update("customerName", event.target.value)} /></div>
-            <div className={styles.field}><label htmlFor={`${id}-note`}><MessageCircle size={18} aria-hidden="true" />Un mot pour le vendeur <small>facultatif</small></label><textarea id={`${id}-note`} name="note" autoComplete="off" rows={3} maxLength={600} placeholder="Un repère, une préférence de livraison…" value={fields.note} onChange={event => update("note", event.target.value)} /></div>
+            <div className="champ"><label htmlFor={`${id}-name`}>Ton nom <small>facultatif</small></label><input id={`${id}-name`} name="customerName" autoComplete="off" maxLength={120} placeholder="Pour que notre équipe te reconnaisse" value={fields.customerName} onChange={event => update("customerName", event.target.value)} /></div>
+            <div className="champ"><label htmlFor={`${id}-note`}>Un mot pour le vendeur <small>facultatif</small></label><textarea id={`${id}-note`} name="note" autoComplete="off" rows={3} maxLength={600} placeholder="Un repère, une préférence de livraison…" value={fields.note} onChange={event => update("note", event.target.value)} /></div>
           </div>}
         </div>
       </> : <>
@@ -183,9 +179,9 @@ export default function WhatsAppOrderForm(props: WhatsAppOrderButtonProps) {
     <footer className={styles.footer}>
       <div className={styles.total}><span>Total des produits</span><strong aria-live="polite">{subtotal}</strong></div>
       <p className={styles.fees}>Livraison : à confirmer</p>
-      {step === 1 ? <button type="submit" className={styles.primary} disabled={unavailable}>Continuer</button> : <div className={styles.finalActions}>
-        <button type="button" className={styles.modify} onClick={() => setStep(1)}>Modifier</button>
-        <button type="button" className={styles.primary} disabled={unavailable} onClick={openWhatsApp}><FaWhatsapp size={20} aria-hidden="true" />Envoyer sur WhatsApp</button>
+      {step === 1 ? <button type="submit" className="bouton" disabled={unavailable}>Continuer</button> : <div className={styles.finalActions}>
+        <button type="button" className="bouton bouton-clair" onClick={() => setStep(1)}>Modifier</button>
+        <button type="button" className="bouton" disabled={unavailable} onClick={openWhatsApp}><FaWhatsapp size={20} aria-hidden="true" />Envoyer sur WhatsApp</button>
       </div>}
     </footer>
   </form>;

@@ -15,7 +15,7 @@ export default function ShopSearch({ id }: { id: string }) {
   };
   return <form role="search" className={styles.search} onSubmit={submit}>
     <label htmlFor={id} className="sr-only">Rechercher un produit</label>
-    <input id={id} type="search" enterKeyHint="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Rechercher…" />
-    <button type="submit" aria-label="Lancer la recherche"><Search size={18} aria-hidden="true" /></button>
+    <input id={id} type="search" enterKeyHint="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Rechercher un soin" />
+    <button type="submit" aria-label="Lancer la recherche"><Search size={20} aria-hidden="true" /></button>
   </form>;
 }

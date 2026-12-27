@@ -1,0 +1,7 @@
+.notice { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:clamp(28px,5vw,80px); align-items:center; }
+.text { display:grid; justify-items:start; gap:22px; }
+.text h1 { font-size:clamp(36px,5.4vw,82px); max-width:12ch; }
+.text p { max-width:46ch; font-size:18px; }
+.photo { position:relative; aspect-ratio:4/5; max-height:70dvh; width:100%; overflow:hidden; border-radius:24px; background:var(--sable); }
+.photo img { object-fit:cover; }
+@media(max-width:760px) { .notice { grid-template-columns:minmax(0,1fr); } .photo { aspect-ratio:4/3; } .text :is(a,button) { width:100%; } }

@@ -1,0 +1,5 @@
+.filters { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 40px; margin:-10px 0 24px; }
+.filters nav { display:flex; flex-wrap:wrap; gap:0 22px; }
+.filters a { display:flex; align-items:center; min-height:46px; color:var(--doux); }
+.filters a:hover { color:var(--encre); }
+.filters a[aria-current] { color:var(--encre); font-weight:600; text-decoration:underline; text-decoration-color:var(--caramel); text-decoration-thickness:3px; text-underline-offset:8px; }

@@ -45,28 +45,6 @@ interface AddToCartData extends BaseEventData {
     currency?: string;
 }
 
-interface InitiateCheckoutData extends BaseEventData {
-    value: number;
-    currency?: string;
-    num_items: number;
-    content_ids: string[];
-}
-
-interface AddPaymentInfoData extends BaseEventData {
-    value: number;
-    currency?: string;
-    content_ids: string[];
-    content_type?: string;
-}
-
-interface PurchaseData extends BaseEventData {
-    value: number;
-    currency?: string;
-    content_ids: string[];
-    num_items: number;
-    order_id?: string;
-}
-
 // Fonction pour déclencher les événements PageView
 export const pageview = () => {
     if (typeof window !== "undefined" && window.fbq) {
@@ -125,57 +103,6 @@ export const trackAddToCart = (product: AddToCartData): string => {
             value: product.price * product.quantity,
             currency: product.currency || "XOF",
             num_items: product.quantity,
-        },
-        eventId
-    );
-    return eventId;
-};
-
-// Événement InitiateCheckout
-export const trackInitiateCheckout = (data: InitiateCheckoutData): string => {
-    const eventId = data.event_id || generateEventId();
-    event(
-        "InitiateCheckout",
-        {
-            content_ids: data.content_ids,
-            content_type: "product",
-            value: data.value,
-            currency: data.currency || "XOF",
-            num_items: data.num_items,
-        },
-        eventId
-    );
-    return eventId;
-};
-
-// Événement AddPaymentInfo (nouveau)
-export const trackAddPaymentInfo = (data: AddPaymentInfoData): string => {
-    const eventId = data.event_id || generateEventId();
-    event(
-        "AddPaymentInfo",
-        {
-            content_ids: data.content_ids,
-            content_type: data.content_type || "product",
-            value: data.value,
-            currency: data.currency || "XOF",
-        },
-        eventId
-    );
-    return eventId;
-};
-
-// Événement Purchase
-export const trackPurchase = (data: PurchaseData): string => {
-    const eventId = data.event_id || generateEventId();
-    event(
-        "Purchase",
-        {
-            content_ids: data.content_ids,
-            content_type: "product",
-            value: data.value,
-            currency: data.currency || "XOF",
-            num_items: data.num_items,
-            order_id: data.order_id || "",
         },
         eventId
     );

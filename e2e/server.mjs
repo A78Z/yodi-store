@@ -17,7 +17,7 @@ await mongoose.disconnect();
 
 const site = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--port", port], {
   stdio: "inherit",
-  env: { ...process.env, MONGO_URI_IBYTRADE_GOAPI: uri, NEXTAUTH_SECRET: "secret-de-test-local", NEXTAUTH_URL: `http://localhost:${port}`, VERCEL_ENV: "" },
+  env: { ...process.env, MONGO_URI_IBYTRADE_GOAPI: uri, VERCEL_ENV: "" },
 });
 const stop = async () => { site.kill(); await mongo.stop(); process.exit(); };
 process.on("SIGTERM", stop);

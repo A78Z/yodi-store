@@ -1,0 +1,17 @@
+.footer { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:32px clamp(24px,4vw,64px); align-items:start; margin:0 var(--marge); padding:36px 0 40px; border-top:1.5px solid #d9bfae; font-size:15px; }
+.brand { display:grid; gap:12px; }
+.phones a { display:grid; grid-template-columns:26px auto; justify-content:start; align-items:center; column-gap:10px; padding:6px 0; min-height:52px; }
+.phones svg { width:24px; }
+.phones strong { font-weight:600; font-variant-numeric:tabular-nums; }
+.phones span { grid-column:2; color:var(--doux); font-size:14px; line-height:1.3; }
+.links { display:grid; justify-items:start; }
+.links a { display:flex; align-items:center; min-height:44px; }
+.footer a:hover { color:var(--brun); }
+.links a:hover { text-decoration:underline; text-underline-offset:5px; }
+.socials { display:flex; flex-wrap:wrap; gap:2px; margin-left:-12px; }
+.socials a { display:grid; place-items:center; width:46px; height:46px; font-size:22px; color:var(--brun); border-radius:14px; }
+.socials a:hover { background:var(--sable); }
+.copyright { grid-column:1/-1; color:var(--doux); font-size:14px; }
+/* Sur ordinateur, la colonne de gauche montre déjà les trois numéros. */
+@media(min-width:1024px) { .phones { display:none; } }
+@media(max-width:1023px) { .footer { padding-bottom:110px; } }

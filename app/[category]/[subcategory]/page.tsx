@@ -1,38 +1,29 @@
-import React from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductPage } from "@/lib/product-query";
 import { getVisibleUnivers, isKnownSubCategory, subCategoryLabel } from "@/lib/catalog";
+import Department from "@/components/shop/Department";
+import EmptyDepartment from "@/components/shop/EmptyDepartment";
 
 export const dynamic = "force-dynamic";
-import ProductCategory from "@/components/ProductCategory";
-import CategoryComingSoon from "@/components/CategoryComingSoon";
 
-const page = async ({
-  params,
-}: {
-  params: Promise<{ category: string; subcategory: string }>;
-}) => {
+type PageProps = { params: Promise<{ category: string; subcategory: string }> };
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category, subcategory } = await params;
+  return { title: subCategoryLabel(subcategory), alternates: { canonical: `/${encodeURIComponent(category)}/${encodeURIComponent(subcategory)}` } };
+}
 
-  const [initialData, univers] = await Promise.all([
-    getProductPage(new URLSearchParams({ category, subCategory: subcategory, limit: "8" })),
-    getVisibleUnivers().catch((error) => {
-      console.error("Error fetching visible categories:", error);
-      return null; // en cas d'erreur : comportement d'origine
-    }),
-  ]);
-
-  // Les anciennes URL qui ont des produits (ex. /huile/cheveux) restent servies.
-  const total = initialData.pagination.totalProducts;
-  const categoryVisible = univers?.some((u) => u.slug === category);
-  if (univers && (!categoryVisible || total === 0)) {
-    if (!isKnownSubCategory(category, subcategory) && total === 0) notFound();
-    return <CategoryComingSoon title={subCategoryLabel(subcategory)} univers={univers} />;
+export default async function SubcategoryPage({ params }: PageProps) {
+  const { category, subcategory } = await params;
+  const filters = new URLSearchParams({ category, subCategory: subcategory, limit: "24", sort: "newest" });
+  const [data, univers] = await Promise.all([getProductPage(filters), getVisibleUnivers()]);
+  const entry = univers.find(item => item.slug === category);
+  // Les anciennes adresses qui ont des produits (ex. /huile/cheveux) restent servies.
+  if (!entry || data.pagination.totalProducts === 0) {
+    if (!isKnownSubCategory(category, subcategory) && data.pagination.totalProducts === 0) notFound();
+    return <EmptyDepartment title={subCategoryLabel(subcategory)} />;
   }
-
-  return <ProductCategory key={`${category}/${subcategory}`} category={category} title={subCategoryLabel(subcategory)}
-    initialData={initialData} subcategories={univers?.find((u) => u.slug === category)?.subcategories ?? []}
-    selectedSubcategory={subcategory} sort="newest" />;
-};
-
-export default page;
+  return <Department category={category} title={subCategoryLabel(subcategory)} data={data} query={filters.toString()}
+    subcategories={entry.subcategories} selected={subcategory} sort="newest" />;
+}

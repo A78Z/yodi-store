@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductPage } from "@/lib/product-query";
 import { categoryLabel, getVisibleUnivers, isKnownCategory } from "@/lib/catalog";
-import ProductCategory from "@/components/ProductCategory";
-import CategoryComingSoon from "@/components/CategoryComingSoon";
+import Department, { isSort } from "@/components/shop/Department";
+import EmptyDepartment from "@/components/shop/EmptyDepartment";
 
 export const dynamic = "force-dynamic";
 
@@ -14,28 +14,20 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category } = await params;
-  return {
-    title: `${categoryLabel(category)} | Yodi-K`,
-    alternates: { canonical: `/${encodeURIComponent(category)}` },
-  };
+  return { title: categoryLabel(category), alternates: { canonical: `/${encodeURIComponent(category)}` } };
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps) {
-  const [{ category }, query] = await Promise.all([params, searchParams]);
-  const univers = await getVisibleUnivers();
-  const entry = univers.find((item) => item.slug === category);
+  const [{ category }, choice] = await Promise.all([params, searchParams]);
+  const entry = (await getVisibleUnivers()).find(item => item.slug === category);
   if (!entry) {
     if (!isKnownCategory(category)) notFound();
-    return <CategoryComingSoon title={categoryLabel(category)} univers={univers} />;
+    return <EmptyDepartment title={categoryLabel(category)} />;
   }
-
-  const selectedSubcategory = entry.subcategories.find((sub) => sub.slug === query.soin)?.slug ?? null;
-  const sort = ["newest", "price-asc", "price-desc"].includes(query.tri ?? "") ? query.tri! : "newest";
-  const filters = new URLSearchParams({ category, limit: "8", sort });
-  if (selectedSubcategory) filters.set("subCategory", selectedSubcategory);
-  const initialData = await getProductPage(filters);
-
-  return <ProductCategory key={`${category}/${selectedSubcategory}/${sort}`}
-    category={category} title={entry.title} initialData={initialData}
-    subcategories={entry.subcategories} selectedSubcategory={selectedSubcategory} sort={sort} />;
+  const selected = entry.subcategories.find(sub => sub.slug === choice.soin)?.slug ?? null;
+  const sort = isSort(choice.tri) ? choice.tri! : "newest";
+  const filters = new URLSearchParams({ category, limit: "24", sort });
+  if (selected) filters.set("subCategory", selected);
+  return <Department category={category} title={entry.title} data={await getProductPage(filters)} query={filters.toString()}
+    subcategories={entry.subcategories} selected={selected} sort={sort} />;
 }
