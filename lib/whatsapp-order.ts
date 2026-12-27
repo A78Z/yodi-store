@@ -1,15 +1,16 @@
 export type PhoneCountry = "SN" | "CA";
+export const DELIVERY_COUNTRIES = ["Sénégal", "Canada"] as const;
+export type DeliveryCountry = (typeof DELIVERY_COUNTRIES)[number];
 export type WhatsAppOrderFields = {
   phoneCountry: PhoneCountry;
   phone: string;
-  street: string;
-  city: string;
-  deliveryCountry: string;
+  address: string; // adresse ou simple quartier
+  deliveryCountry: DeliveryCountry;
   customerName: string;
   note: string;
   quantity: number;
 };
-export type WhatsAppOrderErrors = Partial<Record<"phone" | "street" | "city" | "deliveryCountry" | "quantity", string>>;
+export type WhatsAppOrderErrors = Partial<Record<"phone" | "address" | "deliveryCountry" | "quantity", string>>;
 
 export function normalizeOrderPhone(value: string, country: PhoneCountry): string | null {
   if (/[^\d\s()+.\-]/.test(value)) return null;
@@ -27,9 +28,8 @@ export function validateWhatsAppOrder(fields: WhatsAppOrderFields, maxQuantity: 
   if (!normalizeOrderPhone(fields.phone, fields.phoneCountry)) errors.phone = fields.phoneCountry === "SN"
     ? "Indique un numéro sénégalais de 9 chiffres, avec ou sans +221."
     : "Indique un numéro canadien de 10 chiffres, avec ou sans +1 (ex. 819 555 0123).";
-  if (fields.street.trim().length < 3) errors.street = "Indique ton quartier ou ta rue (au moins 3 caractères).";
-  if (fields.city.trim().length < 2) errors.city = "Indique ta ville (au moins 2 caractères).";
-  if (!fields.deliveryCountry.trim()) errors.deliveryCountry = "Indique le pays de livraison.";
+  if (fields.address.trim().length < 3) errors.address = "Indique ton adresse ou ton quartier (au moins 3 caractères).";
+  if (!DELIVERY_COUNTRIES.includes(fields.deliveryCountry)) errors.deliveryCountry = "Choisis le pays de livraison.";
   if (!Number.isSafeInteger(fields.quantity) || fields.quantity < 1 || fields.quantity > maxQuantity) {
     errors.quantity = maxQuantity < 1 ? "Ce produit n’est pas disponible à la commande pour le moment." : `Choisis une quantité entre 1 et ${maxQuantity}.`;
   }
@@ -51,7 +51,7 @@ function contactMessageLines(fields: WhatsAppOrderFields): string[] {
     "",
     ...(fields.customerName.trim() ? [`Nom : ${fields.customerName.trim()}`] : []),
     `Téléphone du client : ${normalizeOrderPhone(fields.phone, fields.phoneCountry)}`,
-    `Adresse de livraison : ${fields.street.trim()}, ${fields.city.trim()}, ${fields.deliveryCountry.trim()}`,
+    `Adresse de livraison : ${fields.address.trim()}, ${fields.deliveryCountry}`,
     ...(fields.note.trim() ? [`Note : ${fields.note.trim()}`] : []),
     "", "Merci de me confirmer la disponibilité et le montant total avec livraison.",
   ];
@@ -74,8 +74,8 @@ export function whatsappOrderHref(order: {
     `Produit : ${order.name}`,
     `Quantité : ${order.fields.quantity}`,
     `Prix unitaire : ${order.displayedPrice}`,
-    `Sous-total produits : ${order.displayedSubtotal}`,
-    "Livraison : frais à confirmer",
+    `Total : ${order.displayedSubtotal} (hors livraison)`,
+    "Livraison : à confirmer",
     `Lien du produit : ${order.publicProductUrl}`,
     ...contactMessageLines(order.fields),
   ]);
@@ -114,8 +114,8 @@ export function whatsappCartOrderHref(order: {
       `Quantité : ${line.quantity}`, `Prix unitaire : ${line.displayedPrice}`,
       `Total produit : ${line.displayedLineTotal}`, `Lien du produit : ${line.publicProductUrl}`,
     ]),
-    "", `Sous-total produits : ${order.displayedSubtotal}`,
-    "Livraison : frais à confirmer",
+    "", `Total : ${order.displayedSubtotal} (hors livraison)`,
+    "Livraison : à confirmer",
     ...contactMessageLines(order.fields),
   ]);
 }

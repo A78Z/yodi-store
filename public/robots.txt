@@ -20,7 +20,6 @@ Allow: /baume/baume-barbe
 Allow: /huile/cheveux
 Allow: /huile/huile-barbe
 Allow: /panier
-Allow: /checkout
 Allow: /condition-dutilisations
 
 # Crawl-delay pour éviter la surcharge

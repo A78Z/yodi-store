@@ -1,8 +1,8 @@
-.footer { padding-top:80px; background:#faf7f2; color:#302820; font-family:var(--font-dm-sans),sans-serif; scroll-margin-top:24px; }
+.footer { padding-top:16px; color:#302820; font-family:var(--font-dm-sans),sans-serif; scroll-margin-top:24px; }
 .footer ul { padding:0; margin:0; list-style:none; }
 .footer a { text-decoration:none; }
 .footer a:focus-visible { outline:2px solid currentColor; outline-offset:5px; }
-.adviceWrap { max-width:1248px; margin:0 auto; padding:0 24px 56px; }
+.adviceWrap { padding:0 28px 40px; }
 .advice { display:flex; align-items:center; justify-content:space-between; gap:40px; padding:40px 44px; background:#efe5d9; border:1px solid #e8ded5; border-radius:20px; }
 .eyebrow { display:flex; align-items:center; gap:10px; color:#80513f; font-size:10px; text-transform:uppercase; letter-spacing:.16em; margin:0 0 16px; line-height:1.8; }
 .eyebrow > span { width:24px; height:1px; background:currentColor; }
@@ -13,7 +13,7 @@
 .whatsapp:hover { background:#653e30; }
 .whatsapp > svg { width:18px; height:18px; }
 .body { background:#302820; color:#faf7f2; padding:56px 24px 36px; }
-.container { max-width:1200px; margin:0 auto; }
+.container { min-width:0; }
 .grid { display:grid; grid-template-columns:1.2fr .75fr .85fr 1.1fr; gap:40px; }
 .grid > * { min-width:0; }
 .logo { display:inline-flex; align-items:center; justify-content:center; width:92px; padding:8px; border-radius:12px; background:#faf7f2; }
@@ -41,5 +41,5 @@
 .payments svg { width:15px; height:15px; }
 .copyright { margin:0; font-size:11px; line-height:1.9; color:#d9cabe; text-align:right; padding-right:60px; }
 @media(max-width:1050px) { .grid { grid-template-columns:1fr 1fr; gap:40px 48px; } .brand { grid-row:span 2; } .contact { grid-column:1/-1; } .contact ul { display:grid; grid-template-columns:1fr 1fr; gap:18px 48px; } .contact li + li { margin:0; } .advice { padding:32px; gap:24px; } }
-@media(max-width:600px) { .footer { padding-top:48px; } .adviceWrap { padding:0 16px 36px; } .advice { display:block; padding:28px 24px; border-radius:16px; } .advice h2 { font-size:32px; } .advice h2 em { display:block; margin-top:4px; } .adviceText { margin-top:14px; } .whatsapp { margin-top:24px; } .body { padding:36px 20px 40px; } .grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px 20px; } .brand { grid-column:1/-1; grid-row:auto; padding-bottom:30px; border-bottom:1px solid #625348; } .brandTitle em { display:inline; } .description { max-width:330px; } .grid h2 { font-size:21px; margin-bottom:14px; } .contact { padding-top:28px; border-top:1px solid #625348; } .contact ul { display:block; } .contact li + li { margin-top:18px; } .bottom { display:block; margin-top:30px; padding-top:24px; } .copyright { margin-top:24px; text-align:left; padding-right:0; } }
+@media(max-width:600px) { .footer { padding-top:8px; } .adviceWrap { padding:0 16px 36px; } .advice { display:block; padding:28px 24px; border-radius:16px; } .advice h2 { font-size:32px; } .advice h2 em { display:block; margin-top:4px; } .adviceText { margin-top:14px; } .whatsapp { margin-top:24px; } .body { padding:36px 20px 40px; } .grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px 20px; } .brand { grid-column:1/-1; grid-row:auto; padding-bottom:30px; border-bottom:1px solid #625348; } .brandTitle em { display:inline; } .description { max-width:330px; } .grid h2 { font-size:21px; margin-bottom:14px; } .contact { padding-top:28px; border-top:1px solid #625348; } .contact ul { display:block; } .contact li + li { margin-top:18px; } .bottom { display:block; margin-top:30px; padding-top:24px; } .copyright { margin-top:24px; text-align:left; padding-right:0; } }
 @media(prefers-reduced-motion:reduce) { .footer *, .footer *::before,.footer *::after { transition:none !important; } }

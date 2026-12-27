@@ -122,10 +122,9 @@ export default function ConditionDutilisations() {
             </h2>
             <div>
               <p>
-                Au cours de la validation de chaque commande, l&apos;acheteur
-                concerné doit obligatoirement choisir la Zone de livraison de sa
-                commande. Ces Zones de livraison sont affichées sur le Site lors
-                de la validation de la commande.
+                Pour chaque commande, l&apos;acheteur indique son adresse ou son
+                quartier et son pays de livraison (Sénégal ou Canada). Les frais de
+                livraison lui sont confirmés sur WhatsApp avant l&apos;envoi.
               </p>
               <div className={styles.callout}>
                 <p>
@@ -144,17 +143,9 @@ export default function ConditionDutilisations() {
             </h2>
             <div>
               <p>
-                L&apos;acheteur aura le choix de payer en espèces lors de la
-                livraison, par carte bancaire ou par Orange Money lors de la
-                validation de la commande.
+                Le paiement s&apos;effectue à la livraison, à la réception de la
+                commande. Aucun paiement en ligne n&apos;est proposé sur le Site.
               </p>
-              <div className={styles.callout}>
-                <p>
-                  Pour tous les paiements en ligne, le Site n&apos;accèdent et ne
-                  conservent aucune donnée bancaire, seuls les organismes de
-                  paiement y ayant accès.
-                </p>
-              </div>
               <p>
                 Chaque acheteur concerné est seul et entier responsable des
                 éventuelles autorisations nécessaires autant dans le choix du

@@ -3,11 +3,15 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { CART } from "./types/types";
 import { compactCartImages } from "./cart-images";
 
+export type CartSnapshot = Pick<CART, "price" | "discount" | "stock" | "disponible">;
+
 interface MyStore {
   carts: CART[];
   addToCart: (product: CART) => void;
   updateToCart: (productId: string, quantity: number) => void;
   removeFromCart: (productId: string) => void;
+  // Remet prix, remise, stock et disponibilité à jour avec la base (null = produit retiré).
+  refreshCart: (fresh: ReadonlyMap<string, CartSnapshot | null>) => void;
   clearCart: () => void;
   getCart: () => CART[];
   getCartTotal: () => number;
@@ -100,6 +104,16 @@ const useStore = create<MyStore>()(
             totalQuantity: removeFromCart.length,
           };
         }),
+      refreshCart: (fresh) =>
+        set((state) => ({
+          carts: state.carts.map((cart) => {
+            const current = fresh.get(cart.id);
+            if (current === undefined) return cart; // non vérifié (ex. réseau coupé)
+            if (current === null) return { ...cart, disponible: false };
+            const { price, discount, stock, disponible } = current;
+            return { ...cart, price, discount: discount || 0, stock, disponible: disponible !== false };
+          }),
+        })),
       clearCart: () => set({ carts: [], totalQuantity: 0 }),
       getCart: () => get().carts,
       getCartTotal: () =>

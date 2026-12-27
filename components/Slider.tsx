@@ -166,7 +166,7 @@ const Slider = () => {
 
   const trustItems = [
     { icon: Truck, label: "Livraison 24h à Dakar" },
-    { icon: CreditCard, label: "Wave · Orange Money · CB" },
+    { icon: CreditCard, label: "Paiement à la livraison" },
     { icon: Leaf, label: "100% Naturel" },
   ];
 

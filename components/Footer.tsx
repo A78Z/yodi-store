@@ -1,30 +1,20 @@
 "use client";
 
-import { Home, LayoutGrid, ShoppingBag, UserRound } from "lucide-react";
+import { Home, LayoutGrid, ShoppingBag } from "lucide-react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
 import { useParams, usePathname } from "next/navigation";
 import styles from "./Footer.module.css";
 
 const Footer = () => {
   const pathname = usePathname();
   const params = useParams();
-  const { data: session } = useSession();
-
-  if (
-    pathname.includes("inscription") ||
-    pathname.includes("profile") ||
-    pathname.includes("connexion") ||
-    pathname.includes("mot-de-passe-oublie") ||
-    pathname.includes("reset-password")
-  ) return null;
 
   const links = [
-    { href: "/", label: "Accueil", accessibleLabel: "Accueil", Icon: Home, active: pathname === "/" },
+    { href: "/", label: "Boutique", accessibleLabel: "Boutique, tous les produits", Icon: Home, active: pathname === "/" },
     {
       href: "/categories",
-      label: "Catégories",
-      accessibleLabel: "Catégories de produits",
+      label: "Rayons",
+      accessibleLabel: "Rayons de la boutique",
       Icon: LayoutGrid,
       active: pathname === "/categories" || Boolean(params.category),
     },
@@ -33,14 +23,7 @@ const Footer = () => {
       label: "Panier",
       accessibleLabel: "Mon panier",
       Icon: ShoppingBag,
-      active: pathname === "/panier" || pathname === "/checkout",
-    },
-    {
-      href: session?.user ? "/profile" : "/connexion",
-      label: "Compte",
-      accessibleLabel: session?.user ? "Mon compte" : "Se connecter à mon compte",
-      Icon: UserRound,
-      active: false,
+      active: pathname === "/panier",
     },
   ];
 

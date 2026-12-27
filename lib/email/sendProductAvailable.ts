@@ -8,11 +8,6 @@ import EmailNotificationModel from "@/lib/models/emailNotification";
 import ProductAvailableTemplate from "@/components/productAvailableTemplate";
 import { SITE_URL } from "@/lib/site";
 
-// Clé lue UNIQUEMENT depuis l'environnement (jamais de secret en dur).
-const resend = new Resend(
-  process.env.RESEND_2IBN_API_KEY || process.env.RESEND_API_KEY
-);
-
 // Expéditeur configurable. Par défaut : domaine déjà vérifié chez Resend.
 // Pour passer à contact@yodi-k.com : vérifier d'abord le domaine yodi-k.com chez Resend.
 const FROM_NAME = process.env.EMAIL_FROM_NAME || "Yodi-Store";
@@ -50,6 +45,8 @@ function formatPrice(p: ProductLike): string {
 export async function sendProductAvailableEmails(
   product: ProductLike
 ): Promise<SendResult> {
+  // Même clé que les autres emails. L'ancienne variable RESEND_2IBN_API_KEY ne doit plus servir.
+  const resend = new Resend(process.env.RESEND_API_KEY);
   await connectDB();
 
   const subscribers = await EmailNotificationModel.find({

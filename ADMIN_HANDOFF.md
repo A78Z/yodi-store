@@ -7,7 +7,7 @@ La partie frontend (yodi-k.com) et les modèles partagés sont **déjà impléme
 - Les modèles Mongoose `product` et `emailNotification` doivent exister (copier
   [`lib/models/emailNotification.ts`](lib/models/emailNotification.ts) du repo frontend, ou pointer vers la même base).
 - Le champ `disponible: Boolean (default true)` doit être présent sur le modèle Product.
-- Variables d'env : `RESEND_2IBN_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME` (cf. `.env.example`).
+- Variables d'env : `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME` (cf. `.env.example`).
 - L'admin doit avoir un **rôle/garde** (le repo frontend n'a PAS de rôle admin). Adapter `requireAdmin()` ci-dessous à votre système d'auth admin.
 
 ---
@@ -202,3 +202,32 @@ Afficher ce top 5 sur le dashboard : c'est l'info la plus précieuse pour priori
 2. Sur yodi-k.com : la carte affiche "BIENTÔT DISPONIBLE" + bouton "🔔 Me prévenir" → s'inscrire.
 3. Admin : basculer le toggle du produit sur "disponible" → l'email part automatiquement aux inscrits.
 4. Vérifier `notifie: true` + `dateNotification` sur la collection `emailnotifications`.
+
+---
+
+## Partie 4 — Demandes de commande WhatsApp (à brancher dans l'admin)
+
+Depuis la refonte, le client commande sans compte. Chaque demande est enregistrée dans la collection **`whatsapp_requests`** (modèle : `lib/models/whatsappRequest.ts`).
+
+- **Ce n'est pas une vente.** Ne jamais l'additionner au chiffre d'affaires : `orders` reste la seule source des ventes.
+- `status` vaut `whatsapp_a_confirmer`, à afficher « WhatsApp, à confirmer ».
+- Montants en FCFA, recalculés depuis la base au moment de la demande : `products[].unitPrice`, `products[].lineTotal`, `productsTotal`.
+- `shippingCost` vaut `null` tant que la livraison n'est pas confirmée. `currency` est seulement la devise affichée au client.
+- Contact : `phone` (+221 ou +1), `address`, `deliveryCountry`, et `customerName`, `note` facultatifs.
+- Une demande enregistrée ne prouve pas que le client a appuyé sur « envoyer » dans WhatsApp. À l'inverse, un message peut arriver sans demande en base.
+
+Lister les dernières : `db.whatsapp_requests.find().sort({ createdAt: -1 }).limit(50)`
+
+## Partie 5 — Revenir en arrière
+
+1. **Le site** : dans Vercel, Deployments, choisir la version précédente puis « Instant Rollback ». La refonte ne modifie aucune donnée existante : l'ancien site refonctionne tel quel.
+2. **La base**, seulement si des données ont été abîmées. Simulation (n'écrit rien) :
+   `node --env-file=.env scripts/db/restore.mjs --dossier=<sauvegarde> --base=yodi`
+   Puis la même commande avec `--confirmer=yodi` pour écrire. Le script ne supprime jamais rien.
+3. Nouvelle sauvegarde (lecture seule) : `node --env-file=.env scripts/db/backup.mjs`
+
+Les sauvegardes contiennent des données personnelles : ne jamais les mettre dans git.
+
+## Bases et previews
+
+Toute preview Vercel lit et écrit dans la base `yodi_test` (produits fictifs), jamais dans la vraie : voir `lib/db-name.ts`.

@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, RefreshCw, Search, SearchX } from "lucide-react";
 import type { IProduct } from "@/lib/models/product";
-import { categoryLabel } from "@/lib/category-label";
 import { PHONE_COMMERCIAL } from "@/lib/site";
 import HomeProductTile from "@/components/home/HomeProductTile";
 import styles from "./page.module.css";
@@ -96,7 +95,7 @@ function SearchContent({ query, page }: { query: string; page: number }) {
           {loading && <ul className={styles.grid} aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <li key={index} className={styles.skeleton}><div /><span /><span /><span /></li>)}</ul>}
 
           {state.status === "success" && state.products.length > 0 && <ul className={styles.grid} aria-label="Produits trouvés">
-            {state.products.map(product => <li key={String(product._id)}><HomeProductTile product={product} categoryTitle={categoryLabel(product.category)} /></li>)}
+            {state.products.map(product => <li key={String(product._id)}><HomeProductTile product={product} /></li>)}
           </ul>}
 
           {(state.status === "idle" || empty) && <div className={styles.empty}>

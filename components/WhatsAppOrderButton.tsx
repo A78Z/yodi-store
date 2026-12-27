@@ -12,14 +12,16 @@ import formStyles from "./WhatsAppOrderForm.module.css";
 
 export type WhatsAppOrderProduct = Pick<IProduct, "price" | "discount" | "stock" | "disponible" | "imageUrl" | "category" | "subCategory"> & { _id: unknown };
 
-export type WhatsAppOrderButtonProps = {
+type Appearance = { label?: string; className?: string };
+
+export type WhatsAppOrderButtonProps = Appearance & ({
   product: WhatsAppOrderProduct;
   name: string;
   displayedPrice: string;
   initialQuantity?: number;
 } | {
-  cartItems: Array<CART & { disponible?: boolean }>;
-};
+  cartItems: CART[];
+});
 
 export default function WhatsAppOrderButton(props: WhatsAppOrderButtonProps) {
   const cartMode = "cartItems" in props;
@@ -37,9 +39,9 @@ export default function WhatsAppOrderButton(props: WhatsAppOrderButtonProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button type="button" className={styles.button} aria-label={cartMode ? "Commander tout le panier sur WhatsApp" : `Commander sur WhatsApp : ${props.name}`}>
+        <button type="button" className={`${styles.button} ${props.className ?? ""}`} aria-label={cartMode ? "Commander tout le panier sur WhatsApp" : `Commander sur WhatsApp : ${props.name}`}>
           <FaWhatsapp size={19} aria-hidden="true" />
-          <span>Commander sur WhatsApp</span>
+          <span>{props.label ?? "Commander sur WhatsApp"}</span>
         </button>
       </DialogTrigger>
       <DialogPortal>

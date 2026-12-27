@@ -29,8 +29,8 @@ interface CAPIEventData {
 
 export async function POST(req: Request) {
     // Vérifier que le token est configuré
-    if (!ACCESS_TOKEN) {
-        console.warn("META_ACCESS_TOKEN not configured - CAPI event not sent");
+    // Hors production, aucun événement : les essais ne faussent pas les statistiques.
+    if (!ACCESS_TOKEN || process.env.VERCEL_ENV !== "production") {
         return NextResponse.json(
             { success: false, message: "CAPI not configured" },
             { status: 200 }
