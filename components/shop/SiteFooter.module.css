@@ -26,11 +26,15 @@
 .links a { display:flex; align-items:center; min-height:46px; font:400 clamp(18px,1.5vw,26px)/1.2 var(--titre); font-variation-settings:"SOFT" 100; letter-spacing:-.01em; }
 .links span { padding-bottom:3px; background:linear-gradient(var(--rose),var(--rose)) right bottom/0 1.5px no-repeat; transition:background-size 380ms var(--elan); }
 
-/* Le nom occupe toute la largeur : 1em = largeur ÷ largeur du mot en Fraunces. */
-.signature { padding-top:var(--bloc); }
-.name { container-type:inline-size; overflow:clip; overflow-clip-margin:2px; color:#a36f5e2b; user-select:none; }
-.name span { display:block; font-size:calc(100cqi / 2.77); line-height:.8; letter-spacing:0; white-space:nowrap; }
-.copyright { margin-top:20px; color:var(--doux); font-size:14px; }
+/* Signature : le nom, souligné du même trait doré que le titre de l'accueil. */
+.signature { display:grid; gap:36px var(--gouttiere); align-items:end; padding-top:var(--bloc); }
+.name { position:relative; justify-self:start; color:var(--brun); font-size:clamp(88px,15.5vw,300px); line-height:.86; letter-spacing:-.03em; white-space:nowrap; user-select:none; }
+.name svg { position:absolute; left:0; bottom:-.07em; width:100%; height:.09em; fill:var(--caramel); clip-path:inset(-20% 0); transition:clip-path 1000ms cubic-bezier(.6,.05,.3,1) 450ms; }
+.share { display:grid; justify-items:start; gap:16px; }
+.share p { font-size:clamp(24px,1.9vw,34px); line-height:1.15; }
+.end { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:calc(var(--bloc)*.6); color:var(--doux); font-size:14px; }
+.end button { display:flex; align-items:center; gap:8px; min-height:44px; color:var(--brun); font-size:16px; font-weight:600; cursor:pointer; }
+.end svg { transition:translate 240ms var(--elan); }
 
 @media(min-width:640px) {
   .invitation { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:40px; }
@@ -41,6 +45,8 @@
 @media(min-width:900px) {
   .columns { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .brand { grid-column:auto; }
+  .signature { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .name { grid-column:1/3; }
   .departments { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; }
 }
 @media(min-width:1440px) {
@@ -53,12 +59,16 @@
   .socials a:hover { background-size:100% 100%; color:#fff; }
   .links a:hover span { background-position:left bottom; background-size:100% 1.5px; }
 }
-@media(hover:hover) and (prefers-reduced-motion:no-preference) { .phones a:hover { translate:0 -5px; } }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .phones a:hover { translate:0 -5px; }
+  .end button:hover svg { translate:0 -4px; }
+}
 
 /* Apparition en cascade, bloc après bloc puis élément après élément. */
 .footer > * > * { transition:opacity 700ms,translate 800ms var(--elan); }
 .footer > * > :nth-child(2) { transition-delay:110ms; }
 .footer > * > :nth-child(3) { transition-delay:220ms; }
 .footer > [data-reveal=waiting] > * { opacity:0; translate:0 28px; transition:none; }
+.footer > [data-reveal=waiting] .name svg { clip-path:inset(-20% 100% -20% 0); transition:none; }
 /* Au clavier, un lien sélectionné ne doit jamais être invisible. */
 .footer:has(:focus-visible) > * > * { opacity:1; translate:none; }

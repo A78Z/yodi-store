@@ -329,6 +329,12 @@ test("le pied de page donne les rayons, l'aide et les trois numéros", async ({ 
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `débordement à ${width} px`).toBeLessThanOrEqual(0);
   }
   if (isMobile) await page.setViewportSize({ width: 375, height: 667 });
+  // Partage : WhatsApp s'ouvre sans destinataire, avec l'adresse du vrai site.
+  const share = new URL((await footer.getByRole("link", { name: "Partager la boutique" }).getAttribute("href"))!);
+  expect(share.origin + share.pathname).toBe("https://wa.me/");
+  expect(share.searchParams.get("text")).toMatch(/ : https:\/\/yodi-k\.com$/);
+  await footer.getByRole("button", { name: "Retour en haut" }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   if (!isMobile) return;
   // La barre du panier laisse voir la dernière ligne de la page.
   const bar = page.getByRole("link", { name: /Voir le panier/ });

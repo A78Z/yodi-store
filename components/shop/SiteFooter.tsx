@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FaFacebookF, FaInstagram, FaSnapchatGhost, FaTiktok, FaWhatsapp } from "react-icons/fa";
+import { ArrowUp } from "lucide-react";
 import type { Category } from "@/lib/types/types";
-import { PHONES, whatsappHref } from "@/lib/site";
+import { PHONES, SITE_URL, whatsappHref } from "@/lib/site";
 import Flag from "@/components/home/Flag";
 import styles from "./SiteFooter.module.css";
 
@@ -21,6 +22,9 @@ const HELP = [
   { href: "/conditions-de-vente", label: "Conditions de vente" },
   { href: "/mentions-legales", label: "Mentions légales" },
 ];
+
+// Sans numéro, WhatsApp laisse le client choisir à qui envoyer le message.
+const SHARE = `https://wa.me/?text=${encodeURIComponent(`Découvre les soins Yodi-K pour les cheveux, la barbe et la peau : ${SITE_URL}`)}`;
 
 // Chaque bloc apparaît quand il arrive à l'écran. Il n'est caché que par ce
 // script : sans JavaScript, le pied de page reste visible.
@@ -79,8 +83,18 @@ export default function SiteFooter({ categories }: { categories: Category[] }) {
       <FooterLinks id="pied-aide" title="Aide" links={HELP} />
     </div>
     <div className={styles.signature}>
-      <p className={`titre ${styles.name}`} aria-hidden="true"><span>Yodi-K</span></p>
-      <p className={styles.copyright}>© {new Date().getFullYear()} Yodi-K</p>
+      <p className={`titre ${styles.name}`} aria-hidden="true">Yodi-K
+        <svg viewBox="0 0 100 15" preserveAspectRatio="none"><path d="M2 9C22 4 48 3 74 5c10 1 18 0 24-2 2 0 2 2 0 3-9 3-19 3-29 2C46 6 24 8 4 12c-3 1-4-2-2-3Z" /></svg>
+      </p>
+      <div className={styles.share}>
+        <p className="titre">Un proche cherche un bon soin&nbsp;?</p>
+        <a className="bouton bouton-clair" href={SHARE} target="_blank" rel="noopener noreferrer"><FaWhatsapp size={20} aria-hidden="true" />Partager la boutique</a>
+      </div>
+    </div>
+    <div className={styles.end}>
+      <p>© {new Date().getFullYear()} Yodi-K</p>
+      {/* Défilement doux ou immédiat selon `scroll-behavior` (app/globals.css). */}
+      <button type="button" onClick={() => scrollTo({ top: 0 })}><span>Retour en haut</span><ArrowUp size={18} aria-hidden="true" /></button>
     </div>
   </footer>;
 }
