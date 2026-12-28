@@ -15,6 +15,7 @@ export default function ProductGrid({ initialData, query, label = "Produits" }: 
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const busy = useRef(false);
   const sentinel = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLUListElement>(null);
 
   const loadMore = useCallback(async () => {
     if (busy.current || !pagination.hasNextPage) return;
@@ -42,9 +43,25 @@ export default function ProductGrid({ initialData, query, label = "Produits" }: 
     return () => observer.disconnect();
   }, [loadMore, pagination.hasNextPage, state]);
 
+  // Les cartes sous l'écran attendent le défilement. Celles déjà visibles ne sont
+  // jamais cachées : on peut commander tout de suite, même sans JavaScript.
+  useEffect(() => {
+    if (!grid.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = (Array.from(grid.current.children) as HTMLElement[]).filter(card => card.dataset.reveal !== "shown" && card.getBoundingClientRect().top >= innerHeight);
+    const observer = new IntersectionObserver(entries => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        (target as HTMLElement).dataset.reveal = "shown";
+        observer.unobserve(target);
+      }
+    }, { rootMargin: "0px 0px -40px" });
+    for (const card of cards) { card.dataset.reveal = "waiting"; observer.observe(card); }
+    return () => { observer.disconnect(); for (const card of cards) if (card.dataset.reveal === "waiting") delete card.dataset.reveal; };
+  }, [products.length]);
+
   const alone = products.length === 1;
   return <>
-    <ul className={styles.grid} data-count={Math.min(products.length, 3)} aria-label={label} aria-busy={state === "loading"}>
+    <ul ref={grid} className={styles.grid} data-count={Math.min(products.length, 3)} aria-label={label} aria-busy={state === "loading"}>
       {products.map((product, index) => <li key={String(product._id)}><ProductCard product={product} priority={index < 3} detailed={alone} /></li>)}
     </ul>
     {pagination.hasNextPage && <div ref={sentinel} className={styles.more}>

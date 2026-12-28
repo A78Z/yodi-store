@@ -61,4 +61,4 @@
 .footer > * > :nth-child(3) { transition-delay:220ms; }
 .footer > [data-reveal=waiting] > * { opacity:0; translate:0 28px; transition:none; }
 /* Au clavier, un lien sélectionné ne doit jamais être invisible. */
-.footer:focus-within > * > * { opacity:1; translate:none; }
+.footer:has(:focus-visible) > * > * { opacity:1; translate:none; }

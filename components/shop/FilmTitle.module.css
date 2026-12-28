@@ -1,0 +1,39 @@
+/* État final par défaut : mots visibles, traits dessinés, icônes effacées.
+   Les dessins sont en position absolue : ils ne déplacent rien. */
+.title { isolation:isolate; }
+.word { position:relative; display:inline-block; white-space:nowrap; }
+.mask,.letters { display:inline-block; }
+.drawing { position:absolute; inset:0; pointer-events:none; }
+.word[data-care=cheveux] .drawing { right:.22em; } /* sans la virgule */
+.line { position:absolute; z-index:-1; left:-.03em; bottom:-.09em; width:calc(100% + .06em); height:.17em; fill:var(--caramel); }
+.icon { position:absolute; left:50%; bottom:calc(100% - .1em); width:.56em; height:.56em; margin-left:-.28em; opacity:0; fill:none; stroke:var(--brun); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+
+:root[data-film] .mask { clip-path:inset(-.3em -.2em -.16em); }
+:root[data-film] .letters { animation:monte 620ms var(--elan) var(--entree,0ms) backwards; }
+.word:nth-child(2) { --entree:80ms; }
+.word:nth-child(3) { --entree:160ms; }
+.word:nth-child(4) { --entree:240ms; }
+.word:nth-child(5) { --entree:320ms; }
+.word:nth-child(6) { --entree:400ms; }
+
+:root[data-film] .line { animation:trace 560ms cubic-bezier(.6,.05,.3,1) var(--trait) backwards; }
+:root[data-film] .icon { animation:icone 980ms var(--elan) var(--trait) backwards; }
+.word[data-care=cheveux] { --trait:900ms; }
+.word[data-care=barbe] { --trait:1450ms; }
+.word[data-care=peau] { --trait:2000ms; }
+
+@keyframes monte { from { transform:translateY(125%); } }
+@keyframes trace { from { clip-path:inset(-20% 100% -20% 0); } to { clip-path:inset(-20% 0 -20% 0); } }
+@keyframes icone {
+  0% { opacity:0; transform:translateY(35%) scale(.7); }
+  30%,65% { opacity:1; transform:none; }
+  100% { opacity:0; transform:translateY(-18%); }
+}
+
+/* Titre sur deux lignes : une icône plus petite, posée sur les lettres basses du
+   mot (« ar » dans « barbe »), dans l'espace libre sous la première ligne. */
+@media(max-width:760px) {
+  .icon { bottom:70%; width:.5em; height:.5em; margin-left:-.25em; stroke-width:2; }
+  .word[data-care=barbe] .icon { left:39%; }
+  .word[data-care=peau] .icon { left:44%; }
+}

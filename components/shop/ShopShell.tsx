@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,6 +9,7 @@ import type { Category } from "@/lib/types/types";
 import { useMenuCategories } from "@/lib/use-menu-categories";
 import useStore from "@/lib/store-manage";
 import { cartTotals, formatMoney } from "@/lib/pricing";
+import { flightRemaining, slideBar } from "@/lib/motion";
 import { PHONES } from "@/lib/site";
 import Flag from "@/components/home/Flag";
 import ShopSearch from "./ShopSearch";
@@ -36,7 +37,13 @@ function useCartSummary() {
   const currency = useStore(state => state.selectedCurrency);
   const usdRate = useStore(state => state.usdRate);
   const { quantity, subtotal } = cartTotals(carts);
-  return { count: quantity, total: formatMoney(subtotal, currency, usdRate), label: `Mon panier, ${quantity} article${quantity > 1 ? "s" : ""}` };
+  // Le compteur change quand la miniature arrive ; le texte lu à voix haute, tout de suite.
+  const [count, setCount] = useState(quantity);
+  useEffect(() => {
+    const timer = setTimeout(() => setCount(quantity), flightRemaining());
+    return () => clearTimeout(timer);
+  }, [quantity]);
+  return { quantity, count: quantity && count, total: formatMoney(subtotal, currency, usdRate), label: `Mon panier, ${quantity} article${quantity > 1 ? "s" : ""}` };
 }
 
 function CartLink({ compact }: { compact?: boolean }) {
@@ -49,22 +56,37 @@ function CartLink({ compact }: { compact?: boolean }) {
 
 // Téléphone : le panier reste sous le pouce dès qu'il contient un produit.
 function CartBar() {
-  const { count, total } = useCartSummary();
-  const hidden = usePathname() === "/panier" || count === 0;
+  const { quantity, count, total } = useCartSummary();
+  const hidden = usePathname() === "/panier" || quantity === 0;
   return <>
     {/* Réserve sa hauteur en bas de page : la barre ne cache rien. */}
     {!hidden && <div className={styles.cartSpace} aria-hidden="true" />}
     <div className={styles.cartBar} data-hidden={hidden || undefined} data-panier="" inert={hidden}>
     <Link href="/panier">
       <ShoppingBag size={20} aria-hidden="true" /><span>Voir le panier</span>
-      <span key={count} className={styles.count}><span className="sr-only">Articles : </span>{count}</span><strong>{total}</strong>
+      <span key={count} className={styles.count}><span className="sr-only">Articles : </span>{count || quantity}</span><strong>{total}</strong>
     </Link>
     </div>
   </>;
 }
 
-export default function ShopShell({ categories: initial, children }: { categories: Category[]; children: ReactNode }) {
+function Departments({ categories, className }: { categories: Category[]; className: string }) {
   const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  const previous = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const active = nav.current?.querySelector<HTMLElement>("a[aria-current]") ?? null;
+    if (active && previous.current?.isConnected && previous.current !== active) slideBar(previous.current, active);
+    previous.current = active;
+  }, [pathname]);
+  const current = (href: string) => pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined;
+  return <nav ref={nav} aria-label="Rayons" className={className}><ul>
+    <li><Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Tout</Link></li>
+    {categories.map(category => <li key={category.id}><Link href={`/${category.slug}`} prefetch aria-current={current(`/${category.slug}`)}>{category.title}</Link></li>)}
+  </ul></nav>;
+}
+
+export default function ShopShell({ categories: initial, children }: { categories: Category[]; children: ReactNode }) {
   const setUsdRate = useStore(state => state.setUsdRate);
   const fallback = useMenuCategories(initial.length === 0);
   const categories = initial.length ? initial : fallback.categories;
@@ -82,19 +104,13 @@ export default function ShopShell({ categories: initial, children }: { categorie
     return () => controller.abort();
   }, [setUsdRate]);
 
-  const current = (href: string) => pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined;
-  const departments = <ul>
-    <li><Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Tout</Link></li>
-    {categories.map(category => <li key={category.id}><Link href={`/${category.slug}`} prefetch aria-current={current(`/${category.slug}`)}>{category.title}</Link></li>)}
-  </ul>;
-
   return <>
     <a href="#contenu" className={styles.skip}>Aller au contenu</a>
     <div className={styles.shell}>
       <aside className={styles.sidebar} aria-label="Boutique">
         <Logo width={148} />
         <ShopSearch id="recherche-ordinateur" />
-        <nav aria-label="Rayons" className={styles.departments}>{departments}</nav>
+        <Departments categories={categories} className={styles.departments} />
         <div className={styles.tools}><CartLink /><CurrencySwitch /></div>
         <ul className={styles.phones} aria-label="Nous appeler">
           {PHONES.map(phone => <li key={phone.tel}><a href={`tel:${phone.tel}`}><Flag country={phone.country} />{phone.label}</a></li>)}
@@ -104,7 +120,7 @@ export default function ShopShell({ categories: initial, children }: { categorie
         <header className={styles.header}>
           <div className={styles.row}><Logo width={84} /><CurrencySwitch /><CartLink compact /></div>
           <ShopSearch id="recherche-mobile" />
-          <nav aria-label="Rayons" className={styles.chips}>{departments}</nav>
+          <Departments categories={categories} className={styles.chips} />
         </header>
         <div id="contenu" tabIndex={-1} className={styles.content}>{children}</div>
       </div>

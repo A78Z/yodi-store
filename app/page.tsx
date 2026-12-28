@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FilmTitle from "@/components/shop/FilmTitle";
 import HowToOrder from "@/components/shop/HowToOrder";
 import Notice from "@/components/shop/Notice";
 import ProductGrid from "@/components/shop/ProductGrid";
@@ -18,7 +19,7 @@ export default async function Home() {
   });
   return <main className="page">
     {catalog?.products.length ? <>
-      <h1 className="page-titre">Nos soins cheveux, barbe et peau</h1>
+      <FilmTitle />
       <ProductGrid initialData={catalog} query={QUERY} />
     </> : <Notice title="Les produits ne s’affichent pas">
       <p>Recharge la page dans un instant, ou commande par téléphone au <a className="lien" href={`tel:${PHONE_COMMERCIAL.tel}`}>{PHONE_COMMERCIAL.label}</a>.</p>

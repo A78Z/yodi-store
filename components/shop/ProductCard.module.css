@@ -18,7 +18,14 @@
 .add:disabled { opacity:.45; cursor:default; }
 .add[data-added] { background:var(--succes) !important; border-color:var(--succes); color:#fff; opacity:1; }
 .soldOut { display:grid; place-items:center; flex:1; min-height:50px; border-radius:16px; background:var(--sable); color:var(--doux); font-weight:600; }
-@media(hover:hover) { .link:hover img { scale:1.05; } }
+@media(hover:hover) {
+  .card:hover .visual img { scale:1.035; }
+  /* Un reflet traverse « Commander » une fois par survol. */
+  button.order { position:relative; overflow:hidden; }
+  button.order::after { content:""; position:absolute; inset:0 auto 0 0; width:45%; background:linear-gradient(100deg,transparent,#fff5 50%,transparent); transform:translateX(-110%); pointer-events:none; }
+  button.order:hover::after { animation:reflet 850ms ease-out; }
+}
+@keyframes reflet { to { transform:translateX(340%); } }
 
 @container (max-width:230px) {
   .visual { border-radius:18px; }

@@ -354,3 +354,74 @@ test("les deux prix d'une carte restent sur la même ligne", async ({ page, isMo
     }
   }
 });
+
+test("le titre joue son film une seule fois, sans bloquer la boutique", async ({ page }) => {
+  await page.goto("/", { waitUntil: "commit" });
+  const root = page.locator("html"), title = page.getByRole("heading", { level: 1 });
+  await expect(root).toHaveAttribute("data-film", "");
+  await expect(title).toHaveText("Nos soins cheveux, barbe et peau");
+  const height = (await title.boundingBox())!.height;
+  // Le film tourne encore : on peut déjà commander.
+  await page.getByRole("button", { name: "Commander sur WhatsApp : Huile Barbe Démo" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(root).not.toHaveAttribute("data-film", "", { timeout: 6000 });
+  expect((await title.boundingBox())!.height).toBe(height);
+  await page.reload();
+  await expect(title).toBeVisible();
+  await expect(root).not.toHaveAttribute("data-film", "");
+});
+
+test("moins d'animations demandé : tout est posé tout de suite", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Ajouter Huile Barbe Démo au panier" }).click();
+  await expect(page.locator("[data-panier]").filter({ visible: true })).toContainText("1");
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect(page.locator("[data-reveal=waiting]")).toHaveCount(0);
+});
+
+test("les cartes plus bas apparaissent au défilement", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.getByRole("list", { name: "Produits" }).getByRole("listitem");
+  await expect(cards.last()).toHaveAttribute("data-reveal", "waiting");
+  await expect(cards.first()).not.toHaveAttribute("data-reveal", /./); // visible d'emblée
+  for (const card of await cards.all()) {
+    await card.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(card).toHaveCSS("opacity", "1");
+  }
+});
+
+test("le produit vole jusqu'au panier, qui met son compteur à jour à l'arrivée", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const add = page.getByRole("button", { name: "Ajouter Huile Barbe Démo au panier" });
+  const cart = page.locator("[data-panier]").filter({ visible: true }), flying = page.locator("body > img[aria-hidden]");
+  await add.click();
+  if (!isMobile) expect(await cart.textContent()).not.toContain("1"); // pas de compteur avant l'arrivée
+  await expect(flying).toHaveCount(0);
+  await expect(cart).toContainText("1");
+  await add.click();
+  await expect(flying).toHaveCount(1);
+  expect(await cart.textContent()).not.toContain("2");
+  await expect(flying).toHaveCount(0);
+  await expect(cart).toContainText("2");
+});
+
+test("la barre dorée glisse d'un rayon à l'autre", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => {
+    const original = Element.prototype.animate, seen: string[] = [];
+    Object.assign(window, { seen });
+    Element.prototype.animate = function (frames, options) {
+      if (typeof options === "object" && options.pseudoElement) seen.push(`${this.textContent} ${(frames as Keyframe[])[0].transform}`);
+      return original.call(this, frames, options);
+    };
+  });
+  const menu = page.getByRole("navigation", { name: "Rayons" }).filter({ visible: true });
+  await menu.getByRole("link", { name: "Huile" }).click();
+  await expect(menu.getByRole("link", { name: "Huile" })).toHaveAttribute("aria-current", "page");
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(seen).toHaveLength(1); // seul le menu visible bouge
+  expect(seen[0]).toMatch(/^Huile translate\(-?\d+px, ?-?\d+px\) scaleX/);
+});

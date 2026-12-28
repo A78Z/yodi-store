@@ -4,6 +4,7 @@ import "./globals.css";
 import ShopShell from "@/components/shop/ShopShell";
 import MetaPixel from "@/components/MetaPixel";
 import { SITE_URL } from "@/lib/site";
+import { FILM_SCRIPT } from "@/lib/film";
 import { getMenuCategories } from "@/lib/menu-categories";
 
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["SOFT", "opsz"] });
@@ -26,8 +27,10 @@ export const viewport: Viewport = { themeColor: "#fffcf8" };
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const categories = await getMenuCategories();
   return (
-    <html lang="fr" className={`${fraunces.variable} ${dmSans.variable}`}>
+    // suppressHydrationWarning : le script ci-dessous ajoute data-film sur <html>.
+    <html lang="fr" className={`${fraunces.variable} ${dmSans.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: FILM_SCRIPT }} />
         {/* Production uniquement : les essais ne doivent pas fausser les statistiques. */}
         {process.env.VERCEL_ENV === "production" && <MetaPixel />}
         <ShopShell categories={categories}>{children}</ShopShell>

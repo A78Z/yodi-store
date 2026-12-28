@@ -6,9 +6,23 @@
 .grid > li:nth-child(3n+3) { animation-delay:140ms; }
 /* Les produits se posent sur l'étagère : jamais invisibles, donc jamais en retard. */
 @keyframes pose { from { translate:0 26px; opacity:.4; } }
+/* Plus bas dans la page, elles arrivent en cascade au défilement. */
+.grid > li[data-reveal] { animation:none; transition:opacity 600ms var(--rang,0ms),translate 700ms var(--elan) var(--rang,0ms); }
+.grid > li[data-reveal=waiting] { opacity:0; translate:0 34px; transition:none; }
+/* Clavier seulement : au doigt, la carte sauterait pendant l'appui et le clic serait perdu. */
+.grid > li[data-reveal]:has(:focus-visible) { opacity:1; translate:none; }
+.grid > li:nth-child(3n+2) { --rang:90ms; }
+.grid > li:nth-child(3n+3) { --rang:180ms; }
+/* La case reste fixe et la carte se soulève : pas de tremblement au bord. */
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .grid > li > article { transition:translate 380ms var(--elan); }
+  .grid > li:hover > article { translate:0 -6px; }
+}
 .more { display:grid; justify-items:center; gap:12px; padding-top:44px; }
 @media(max-width:760px) {
   .grid,.grid[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 12px; }
+  .grid > li:nth-child(odd) { --rang:0ms; }
+  .grid > li:nth-child(even) { --rang:90ms; }
   /* Nombre impair : le dernier produit prend toute la ligne, sans trou à côté. */
   .grid > li:last-child:nth-child(odd) { grid-column:1/-1; --photo:1; }
 }

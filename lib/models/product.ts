@@ -1,5 +1,6 @@
 // lib/models/product.model.ts
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema, Document, type Aggregate, type Query } from "mongoose";
+import { HIDE_DEMO, demoHidden } from "../demo-products.ts";
 
 export interface IProduct extends Document {
   title: string;
@@ -99,6 +100,14 @@ const productSchema = new Schema(
     timestamps: true,
   }
 );
+
+// Placé sur le modèle pour couvrir toutes les lectures : catalogue, fiche, menu, commande.
+productSchema.pre(["find", "findOne", "countDocuments"], function (this: Query<unknown, unknown>) {
+  if (demoHidden()) this.and([HIDE_DEMO]);
+});
+productSchema.pre("aggregate", function (this: Aggregate<unknown>) {
+  if (demoHidden()) this.pipeline().unshift({ $match: HIDE_DEMO });
+});
 
 const ProductModel =
   mongoose.models.product || mongoose.model<IProduct>("product", productSchema);
