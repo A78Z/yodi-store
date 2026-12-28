@@ -300,16 +300,35 @@ test("le pied de page donne les rayons, l'aide et les trois numéros", async ({ 
   await page.goto("/");
   await page.getByRole("button", { name: "Ajouter Huile Barbe Démo au panier" }).click();
   const footer = page.getByRole("contentinfo");
-  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-  await expect(footer).toHaveAttribute("data-reveal", "shown");
-  await expect(footer.getByRole("navigation", { name: "Boutique" }).getByRole("link").first()).toHaveText("Tout");
+  // Chaque bloc apparaît quand on arrive dessus : aucun ne doit rester caché.
+  for (const block of await footer.locator(":scope > *").all()) {
+    await block.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(block).toHaveAttribute("data-reveal", "shown");
+  }
+  await expect(footer.getByRole("heading", { name: "Une question sur un soin ?" })).toBeVisible();
+  // Les rayons viennent des produits en vente : mêmes liens que le menu, aucun rayon vide.
+  const { categories } = await (await page.request.get("/api/categories")).json();
+  await expect(footer.getByRole("navigation", { name: "Boutique" }).getByRole("link")).toHaveText(["Tout", ...categories.map((category: { title: string }) => category.title)]);
   await expect(footer.getByRole("navigation", { name: "Aide" }).getByRole("link")).toHaveText(["Contact", "Conditions de vente", "Mentions légales"]);
-  await expect(footer.locator('a[href^="tel:"]')).toHaveCount(3);
-  for (const link of await footer.locator('a[href^="tel:"]').all()) await expect(link).toBeVisible();
   await expect(footer.getByRole("link", { name: "Écrire sur WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/221780128486/);
-  await footer.evaluate(element => Promise.allSettled(element.getAnimations({ subtree: true }).map(animation => animation.finished))); // colonnes posées
-  const tops = await footer.locator("h2").evaluateAll(titles => titles.map(title => Math.round(title.getBoundingClientRect().top)));
-  expect(new Set(tops).size).toBe(isMobile ? 3 : 1);
+  await footer.evaluate(element => Promise.allSettled(element.getAnimations({ subtree: true }).map(animation => animation.finished))); // blocs posés
+  const phones = footer.locator('a[href^="tel:"]');
+  await expect(phones).toHaveText([/Commandes.*\+221 78 012 84 86/, /Service client.*\+221 78 968 96 98/, /Canada.*\+1 819 290 8365/]);
+  for (const width of isMobile ? [320, 375, 430] : [1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const cards = await phones.evaluateAll(links => links.map(link => {
+      const card = link.getBoundingClientRect(), number = link.querySelector("strong")!;
+      const range = document.createRange(); range.selectNodeContents(number);
+      return { top: Math.round(card.top), width: Math.round(card.width), fits: range.getBoundingClientRect().right < card.right - 8 };
+    }));
+    expect(cards.every(card => card.fits), `numéros entiers à ${width} px`).toBe(true);
+    expect(Math.max(...cards.map(card => card.width)) - Math.min(...cards.map(card => card.width)), `cartes égales à ${width} px`).toBeLessThanOrEqual(1);
+    expect(new Set(cards.map(card => card.top)).size, `cartes à ${width} px`).toBe(isMobile ? 3 : 1);
+    const tops = await footer.locator("h3").evaluateAll(titles => titles.map(title => Math.round(title.getBoundingClientRect().top)));
+    expect(new Set(tops).size, `Boutique et Aide côte à côte à ${width} px`).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `débordement à ${width} px`).toBeLessThanOrEqual(0);
+  }
+  if (isMobile) await page.setViewportSize({ width: 375, height: 667 });
   if (!isMobile) return;
   // La barre du panier laisse voir la dernière ligne de la page.
   const bar = page.getByRole("link", { name: /Voir le panier/ });
