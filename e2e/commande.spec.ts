@@ -53,6 +53,13 @@ test("l'accueil montre les produits et les rayons sans défiler", async ({ page,
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("la fiche produit tient sur un très petit téléphone", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`/huile/huile-barbe/${id(1)}`);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("aucun texte coupé, même sur un petit téléphone et avec un panier rempli", async ({ page, isMobile }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Ajouter Huile Barbe Démo au panier" }).click();
@@ -66,7 +73,7 @@ test("aucun texte coupé, même sur un petit téléphone et avec un panier rempl
 });
 
 test("le parcours client ne demande ni compte ni paiement en ligne", async ({ page }) => {
-  for (const path of ["/", "/huile", `/huile/huile-barbe/${id(1)}`, "/panier", "/recherche?q=huile", "/categories", "/contact", "/condition-dutilisations", "/mentions-legales"]) {
+  for (const path of ["/", "/huile", `/huile/huile-barbe/${id(1)}`, "/panier", "/recherche?q=huile", "/categories", "/contact", "/conditions-de-vente", "/mentions-legales"]) {
     await page.goto(path);
     await expect(page.locator('a[href^="/connexion"], a[href^="/profile"], a[href^="/inscription"], a[href^="/checkout"], a[href^="mailto:"], input[type="email"], input[type="password"]')).toHaveCount(0);
     await expect(page.getByText(/Orange Money|Paiement sécurisé|Carte bancaire|Passer à la commande/i)).toHaveCount(0);
@@ -74,7 +81,7 @@ test("le parcours client ne demande ni compte ni paiement en ligne", async ({ pa
 });
 
 test("les anciennes adresses mènent à l'accueil ou au panier", async ({ page, request }) => {
-  for (const path of ["/connexion", "/inscription", "/mot-de-passe-oublie", "/reset-password", "/profile", "/profile/commandes"]) {
+  for (const path of ["/connexion", "/inscription", "/login", "/register", "/mot-de-passe-oublie", "/reset-password", "/profile", "/profile/commandes"]) {
     await page.goto(path);
     await expect(page, path).toHaveURL("/");
   }
@@ -105,7 +112,7 @@ test("la photo touchée ouvre la bonne fiche, sans erreur ni débordement", asyn
   await expect(page.getByRole("heading", { level: 1, name: "Huile Barbe Démo" })).toBeVisible();
   await page.getByRole("list").getByRole("link", { name: /Prix/ }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Huile Barbe Démo" })).toHaveCount(0);
-  for (const path of ["/", "/categories", "/huile", `/huile/huile-barbe/${id(1)}`, "/panier", "/contact", "/condition-dutilisations", "/mentions-legales", "/inconnu/page/absente/ici"]) {
+  for (const path of ["/", "/categories", "/huile", `/huile/huile-barbe/${id(1)}`, "/panier", "/contact", "/conditions-de-vente", "/mentions-legales", "/inconnu/page/absente/ici"]) {
     await page.goto(path);
     await expect(page.locator("h1"), path).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
@@ -209,11 +216,122 @@ test("l'API refuse les données invalides et les autres sites", async ({ request
   expect((await request.post("/api/whatsapp-requests", { data: { note: "x".repeat(30_000) } })).status()).toBe(413);
 });
 
-test("une page introuvable n'est pas proposée aux moteurs de recherche", async ({ page }) => {
-  for (const path of ["/inconnu", "/huile/inconnu", `/huile/huile-barbe/${"b".repeat(24)}`]) {
-    await page.goto(path);
+test("une page introuvable répond 404, avec la page prévue", async ({ page }) => {
+  for (const path of ["/page-inexistante", "/politique-de-confidentialite", "/huile/inconnu", "/a/b/c/d"]) {
+    const response = await page.goto(path);
+    expect(response!.status(), path).toBe(404);
+    await expect(page.getByRole("heading", { level: 1, name: "Cette page n’existe pas" }), path).toBeVisible();
     await expect(page.locator('meta[name="robots"][content="noindex"]').first(), path).toBeAttached();
   }
+  expect((await page.goto(`/huile/huile-barbe/${"b".repeat(24)}`))!.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Ce produit n’est plus en vente" })).toBeVisible();
   await page.goto("/huile");
   await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(0);
+});
+
+test("les produits sont dans le HTML du serveur, sans écran de chargement", async ({ request }) => {
+  for (const [path, text] of [["/", "Huile Barbe Démo"], ["/categories", "Bain &amp; Corps"], ["/huile", "Huile Barbe Démo"], ["/baume", "Baume Barbe Démo"], ["/bain-corps", "Crème Éclat Démo"], [`/huile/huile-barbe/${id(1)}`, "Huile Barbe Démo"]]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const html = (await response.text()).replace(/<script[\s\S]*?<\/script>/g, "");
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    expect(main, path).toContain(text);
+    expect(html, path).not.toMatch(/Chargement d|<div hidden="" id="S:|<div hidden id="S:/);
+  }
+});
+
+test("les anciennes conditions de vente redirigent pour de bon", async ({ request }) => {
+  const response = await request.get("/condition-dutilisations", { maxRedirects: 0 });
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toBe("/conditions-de-vente");
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/conditions-de-vente<");
+  expect(sitemap).not.toContain("condition-dutilisations");
+  const terms = await (await request.get("/conditions-de-vente")).text();
+  expect(terms).not.toMatch(/yodi-store\b(?!")|maquillage|parfum|intime/i);
+});
+
+const cartLine = (n: number, title: string, quantity: number) => ({ id: id(n), title, price: 8000, discount: 15, quantity, stock: 20, category: "huile", subCategory: "huile-barbe", imageUrl: "/gallery/refonte/soin-01.jpg" });
+const fillCart = (page: Page) => page.addInitScript(carts => localStorage.setItem("cart-storage", JSON.stringify({ version: 1, state: { carts, totalQuantity: carts.length, selectedCurrency: "XOF", usdRate: 1 } })),
+  [cartLine(1, "Huile de Barbe", 2), cartLine(4, "Baume Volume Capillaire Intensément Nourrissant aux Beurres Végétaux", 12), cartLine(6, "Savon", 1)]);
+
+test("le panier reste lisible à toutes les largeurs", async ({ page, isMobile }) => {
+  await fillCart(page);
+  await page.goto("/panier");
+  await expect(page.getByRole("heading", { level: 2, name: "Huile de Barbe" })).toBeVisible();
+  for (const width of isMobile ? [320, 375, 430] : [768, 1024, 1100, 1200, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const problems = await page.locator("main").evaluate(main => {
+      const found: string[] = [];
+      const box = (element: Element) => { const range = document.createRange(); range.selectNodeContents(element); return range.getBoundingClientRect(); };
+      const summary = main.querySelector("section")!.getBoundingClientRect();
+      for (const item of main.querySelectorAll("ul > li")) {
+        const name = item.querySelector("h2 a")!;
+        // Aucun mot coupé : chaque mot tient sur une seule ligne.
+        const text = name.firstChild as Text;
+        for (const word of text.data.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(text, word.index!); range.setEnd(text, word.index! + word[0].length);
+          if (range.getClientRects().length > 1) found.push(`mot coupé : ${word[0]}`);
+        }
+        const total = box(item.querySelector("strong")!);
+        const title = box(name);
+        const crosses = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        if (crosses(total, summary)) found.push("le prix chevauche le résumé");
+        if (crosses(total, title)) found.push("le prix chevauche le nom");
+      }
+      if (document.documentElement.scrollWidth > innerWidth) found.push("débordement");
+      return found;
+    });
+    expect(problems, `à ${width} px`).toEqual([]);
+  }
+});
+
+test("le résumé du panier montre sous-total, remise puis total", async ({ page }) => {
+  await fillCart(page);
+  await page.goto("/panier");
+  const summary = page.getByRole("region", { name: "Total de la commande" });
+  await expect(summary.locator("dt")).toHaveText(["Sous-total", "Remise", "Livraison", "Total"]);
+  // Prix relus en base : 2 × 8 000 (−15 %) + 12 × 7 000 (−10 %) + 1 × 3 500 (−20 %).
+  await expect(summary.locator("dd")).toHaveText([/^103\s500\sFCFA$/, /^−11\s500\sFCFA$/, "À confirmer sur WhatsApp", /^92\s000\sFCFA$/]);
+});
+
+test("le pied de page donne les rayons, l'aide et les trois numéros", async ({ page, isMobile }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Ajouter Huile Barbe Démo au panier" }).click();
+  const footer = page.getByRole("contentinfo");
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await expect(footer).toHaveAttribute("data-reveal", "shown");
+  await expect(footer.getByRole("navigation", { name: "Boutique" }).getByRole("link").first()).toHaveText("Tout");
+  await expect(footer.getByRole("navigation", { name: "Aide" }).getByRole("link")).toHaveText(["Contact", "Conditions de vente", "Mentions légales"]);
+  await expect(footer.locator('a[href^="tel:"]')).toHaveCount(3);
+  for (const link of await footer.locator('a[href^="tel:"]').all()) await expect(link).toBeVisible();
+  await expect(footer.getByRole("link", { name: "Écrire sur WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/221780128486/);
+  await footer.evaluate(element => Promise.allSettled(element.getAnimations({ subtree: true }).map(animation => animation.finished))); // colonnes posées
+  const tops = await footer.locator("h2").evaluateAll(titles => titles.map(title => Math.round(title.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(isMobile ? 3 : 1);
+  if (!isMobile) return;
+  // La barre du panier laisse voir la dernière ligne de la page.
+  const bar = page.getByRole("link", { name: /Voir le panier/ });
+  await expect(bar).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  const last = (await footer.getByText(/^©/).boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual((await bar.boundingBox())!.y);
+});
+
+test("les deux prix d'une carte restent sur la même ligne", async ({ page, isMobile }) => {
+  await page.goto("/");
+  for (const width of isMobile ? [320, 360, 375, 430] : [1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const currency of ["FCFA", "USD"]) {
+      await page.getByRole("button", { name: currency, exact: true }).filter({ visible: true }).click();
+      const broken = await page.locator("article").evaluateAll(cards => cards.flatMap(card => {
+        const now = card.querySelector("p strong")!, before = card.querySelector("p s");
+        if (!before) return [];
+        const a = now.getBoundingClientRect(), b = before.getBoundingClientRect();
+        return b.top < a.bottom && b.left >= a.right && b.right <= card.getBoundingClientRect().right + 1 ? [] : [card.querySelector("h2")!.textContent];
+      }));
+      expect(broken, `à ${width} px en ${currency}`).toEqual([]);
+    }
+  }
 });

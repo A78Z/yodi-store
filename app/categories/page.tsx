@@ -1,8 +1,6 @@
-import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import CatalogLoading from "@/components/shop/CatalogLoading";
 import Notice from "@/components/shop/Notice";
 import { getVisibleUnivers } from "@/lib/catalog";
 import styles from "./page.module.css";
@@ -14,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/categories" },
 };
 
-async function Departments() {
+export default async function CategoriesPage() {
   const univers = await getVisibleUnivers().catch(error => {
     console.error("Error fetching visible categories:", error);
     return [];
@@ -32,8 +30,4 @@ async function Departments() {
       </Link></li>)}
     </ul>
   </main>;
-}
-
-export default function CategoriesPage() {
-  return <Suspense fallback={<CatalogLoading />}><Departments /></Suspense>;
 }

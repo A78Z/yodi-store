@@ -51,12 +51,16 @@ function CartLink({ compact }: { compact?: boolean }) {
 function CartBar() {
   const { count, total } = useCartSummary();
   const hidden = usePathname() === "/panier" || count === 0;
-  return <div className={styles.cartBar} data-hidden={hidden || undefined} data-panier="" inert={hidden}>
+  return <>
+    {/* Réserve sa hauteur en bas de page : la barre ne cache rien. */}
+    {!hidden && <div className={styles.cartSpace} aria-hidden="true" />}
+    <div className={styles.cartBar} data-hidden={hidden || undefined} data-panier="" inert={hidden}>
     <Link href="/panier">
       <ShoppingBag size={20} aria-hidden="true" /><span>Voir le panier</span>
       <span key={count} className={styles.count}><span className="sr-only">Articles : </span>{count}</span><strong>{total}</strong>
     </Link>
-  </div>;
+    </div>
+  </>;
 }
 
 export default function ShopShell({ categories: initial, children }: { categories: Category[]; children: ReactNode }) {
@@ -103,9 +107,9 @@ export default function ShopShell({ categories: initial, children }: { categorie
           <nav aria-label="Rayons" className={styles.chips}>{departments}</nav>
         </header>
         <div id="contenu" tabIndex={-1} className={styles.content}>{children}</div>
-        <SiteFooter />
       </div>
     </div>
+    <SiteFooter categories={categories} />
     <CartBar />
   </>;
 }

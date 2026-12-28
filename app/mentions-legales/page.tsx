@@ -14,7 +14,7 @@ export default function LegalPage() {
     <h1 className="page-titre">Mentions légales</h1>
     <p className={styles.date}>Mises à jour le 27 décembre 2026</p>
     <section><h2>Éditeur du site</h2>
-      <p>Ce site est édité par Yodi-K (yodi-store), boutique de produits de beauté au Sénégal et au Canada.</p>
+      <p>Ce site est édité par Yodi-K, boutique de produits de beauté au Sénégal et au Canada.</p>
       <ul>{PHONES.map(phone => <li key={phone.tel}>{phone.role} : <a className="lien" href={`tel:${phone.tel}`}>{phone.label}</a></li>)}</ul>
     </section>
     <section><h2>Hébergement</h2>
@@ -35,7 +35,7 @@ export default function LegalPage() {
       <p>Pour consulter, corriger ou faire supprimer tes informations, écris-nous sur <a className="lien" href={whatsappHref("Bonjour Yodi-K, j’ai une demande au sujet de mes informations personnelles.")} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
     </section>
     <section><h2>Commandes</h2>
-      <p>Les règles de commande, de livraison et de paiement sont dans les <Link className="lien" href="/condition-dutilisations">conditions générales de vente</Link>.</p>
+      <p>Les règles de commande, de livraison et de paiement sont dans les <Link className="lien" href="/conditions-de-vente">conditions générales de vente</Link>.</p>
     </section>
   </div></main>;
 }

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Trash2 } from "lucide-react";
 import useStore, { type CartSnapshot } from "@/lib/store-manage";
-import { cartTotals, discountedPrice, formatMoney, productHref } from "@/lib/pricing";
+import { cartSummary, discountedPrice, formatMoney, productHref } from "@/lib/pricing";
 import { formatProductName } from "@/lib/format";
 import WhatsAppOrderButton from "@/components/WhatsAppOrderButton";
 import Notice from "@/components/shop/Notice";
@@ -39,7 +39,7 @@ export default function CartPage() {
     })).then(entries => { if (active) refreshCart(new Map(entries.filter(entry => entry !== null))); });
     return () => { active = false; };
   }, [hydrated, refreshCart]);
-  const totals = cartTotals(carts);
+  const summary = cartSummary(carts, selectedCurrency, usdRate);
   const money = (amount: number) => formatMoney(amount, selectedCurrency, usdRate);
 
   if (!hydrated) return <main className="page"><h1 className="page-titre">Mon panier</h1><p role="status">Ouverture du panier…</p></main>;
@@ -48,7 +48,7 @@ export default function CartPage() {
     <Link href="/" className="bouton">Voir les produits</Link>
   </Notice></main>;
 
-  return <main className="page">
+  return <main className={`page ${styles.page}`}>
     <h1 ref={heading} tabIndex={-1} className="page-titre">Mon panier</h1>
     <p className="sr-only" role="status">{message}</p>
     <div className={styles.layout}>
@@ -60,7 +60,7 @@ export default function CartPage() {
           const gone = cart.disponible === false || cart.stock < 1;
           return <li key={cart.id} className={styles.item}>
             <Link href={href} className={styles.photo} tabIndex={-1} aria-hidden="true">
-              {cart.imageUrl ? <Image src={cart.imageUrl} alt="" fill sizes="(max-width: 600px) 96px, 150px" /> : <ShoppingBag size={24} />}
+              {cart.imageUrl ? <Image src={cart.imageUrl} alt="" fill sizes="150px" /> : <ShoppingBag size={24} />}
             </Link>
             <div className={styles.details}>
               <h2><Link href={href}>{name}</Link></h2>
@@ -73,19 +73,20 @@ export default function CartPage() {
                   setMessage(`${name} retiré du panier.`);
                   if (keyboard) requestAnimationFrame(() => heading.current?.focus());
                 }}><Trash2 size={20} aria-hidden="true" /></button>
+                <strong className={styles.total}><span className="sr-only">Total : </span>{money(unitPrice * cart.quantity)}</strong>
               </div>
               {gone ? <p className={styles.problem} role="alert">Ce produit n’est plus disponible. Retire-le pour commander.</p>
                 : cart.quantity > cart.stock && <p className={styles.problem} role="alert">Il en reste {cart.stock}. Diminue la quantité pour commander.</p>}
             </div>
-            <strong className={styles.total}><span className="sr-only">Total : </span>{money(unitPrice * cart.quantity)}</strong>
           </li>;
         })}
       </ul>
       <section className={styles.summary} aria-label="Total de la commande">
         <dl>
-          {totals.savings > 0 && <div><dt>Remises</dt><dd>−{money(totals.savings)}</dd></div>}
+          <div><dt>Sous-total</dt><dd>{summary.gross}</dd></div>
+          {summary.discount && <div><dt>Remise</dt><dd>−{summary.discount}</dd></div>}
           <div><dt>Livraison</dt><dd>À confirmer sur WhatsApp</dd></div>
-          <div className={styles.sum}><dt>Total</dt><dd aria-live="polite">{money(totals.subtotal)}</dd></div>
+          <div className={styles.sum}><dt>Total</dt><dd aria-live="polite">{summary.total}</dd></div>
         </dl>
         <WhatsAppOrderButton cartItems={carts} />
         <p>Tu vérifies le message avant de l’envoyer et tu paies à la livraison.</p>

@@ -25,6 +25,7 @@ export default function ProductCard({ product, priority = false, detailed = fals
   const name = formatProductName(product.title);
   const discount = product.discount ?? 0;
   const price = formatMoney(discountedPrice(product.price, discount), currency, usdRate);
+  const [initialAmount, unit] = formatMoney(product.price, currency, usdRate).split(/ (?=[A-Z]+$)/);
   const upcoming = product.disponible === false;
   const photo = product.imageUrl && product.imageUrl !== "/logo-yodi-k.png" ? product.imageUrl : "";
 
@@ -40,7 +41,7 @@ export default function ProductCard({ product, priority = false, detailed = fals
         <Heading>{name}</Heading>
         <p className={styles.price}>
           <strong><span className="sr-only">{discount > 0 ? "Prix réduit : " : "Prix : "}</span>{price}</strong>
-          {discount > 0 && <s><span className="sr-only">Prix initial : </span>{formatMoney(product.price, currency, usdRate)}</s>}
+          {discount > 0 && <s><span className="sr-only">Prix initial : </span>{initialAmount}<span className={styles.unit}> {unit}</span></s>}
         </p>
         {detailed && product.description && <p className={styles.description}>{product.description}</p>}
       </div>

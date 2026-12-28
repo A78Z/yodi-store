@@ -16,6 +16,8 @@
   --titre: var(--font-fraunces), Georgia, serif;
   --texte: var(--font-dm-sans), system-ui, sans-serif;
   --marge: clamp(16px, 3vw, 48px);
+  /* Photos recadrées : on garde le haut, où se trouve le logo Yodi-K. */
+  --cadrage: 50% 12%;
   --elan: cubic-bezier(.2, .75, .2, 1);
 }
 
@@ -85,7 +87,7 @@ h1, h2, h3, .titre {
 
 /* Passage du catalogue à la fiche : seule la photo voyage, le reste se fond. */
 ::view-transition-group(photo-produit) { animation-duration: 480ms; animation-timing-function: var(--elan); z-index: 2; }
-::view-transition-old(photo-produit), ::view-transition-new(photo-produit) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition-old(photo-produit), ::view-transition-new(photo-produit) { width: 100%; height: 100%; object-fit: cover; object-position: var(--cadrage); }
 ::view-transition-old(root) { animation-duration: 180ms; }
 ::view-transition-new(root) { animation-duration: 380ms; }
 

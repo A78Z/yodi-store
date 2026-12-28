@@ -1,6 +1,5 @@
 .skip { position:absolute; left:16px; top:-80px; z-index:60; padding:12px 18px; border-radius:14px; background:var(--brun); color:#fff; }
 .skip:focus { top:12px; }
-.shell { min-height:100dvh; }
 .sidebar { display:none; }
 .main { display:flex; flex-direction:column; min-width:0; min-height:100dvh; }
 .content { flex:1; min-width:0; }
@@ -38,13 +37,14 @@
 .chips a[aria-current] { color:var(--encre); border-color:var(--caramel); }
 
 .cartBar { position:fixed; inset:auto 12px max(12px,env(safe-area-inset-bottom)); z-index:40; transition:translate 420ms var(--elan); }
+.cartSpace { height:calc(76px + max(12px,env(safe-area-inset-bottom))); }
 .cartBar[data-hidden] { translate:0 calc(100% + 40px); }
 .cartBar a { display:flex; align-items:center; gap:12px; min-height:60px; padding:0 20px; border-radius:20px; background:var(--brun-fonce); color:#fff; font-weight:600; box-shadow:0 14px 34px #2e1b1447; }
 .cartBar strong { margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
 
 @media(min-width:1024px) {
   .shell { display:grid; grid-template-columns:264px minmax(0,1fr); }
-  .header,.cartBar { display:none; }
+  .header,.cartBar,.cartSpace { display:none; }
   .sidebar { position:sticky; top:0; display:flex; flex-direction:column; gap:26px; height:100dvh; padding:26px 0 26px var(--marge); padding-left:32px; overflow-y:auto; scrollbar-width:thin; }
   .sidebar > * { flex-shrink:0; }
   .departments { flex:1 0 auto; }

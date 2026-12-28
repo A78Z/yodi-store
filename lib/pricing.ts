@@ -18,6 +18,17 @@ export function productHref(product: { _id: unknown; category: string; subCatego
   return `/${product.category}/${product.subCategory || "product"}/${String(product._id)}`;
 }
 
+// Lignes du résumé : la remise affichée est l'écart entre les deux montants affichés,
+// pour que « sous-total − remise = total » tombe juste à l'écran malgré les arrondis.
+export function cartSummary(items: Parameters<typeof cartTotals>[0], currency: Currency, usdRate: number) {
+  const { subtotal, savings } = cartTotals(items);
+  const step = currency === "XOF" ? 1 : Number(usdRate || 1) / 100;
+  const shown = (amount: number) => Math.round(amount / step) * step;
+  const discount = shown(subtotal + savings) - shown(subtotal);
+  const money = (amount: number) => formatMoney(amount, currency, usdRate);
+  return { gross: money(shown(subtotal + savings)), discount: discount > step / 2 ? money(discount) : null, total: money(shown(subtotal)) };
+}
+
 // Keep full XOF precision until display, including when several units are ordered.
 export function cartTotals(items: ReadonlyArray<{ price: number; discount?: number; quantity: number }>) {
   return items.reduce((totals, item) => ({

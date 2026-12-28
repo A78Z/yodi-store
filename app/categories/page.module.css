@@ -1,8 +1,13 @@
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:36px clamp(14px,1.8vw,30px); }
 .grid a { display:block; border-radius:24px; }
 .visual { position:relative; display:block; aspect-ratio:4/5; overflow:hidden; border-radius:24px; background:var(--sable); }
-.visual img { object-fit:cover; transition:scale 700ms var(--elan); }
+.visual img { object-fit:cover; object-position:var(--cadrage); transition:scale 700ms var(--elan); }
 .grid h2 { margin-top:16px; font-size:clamp(32px,3.6vw,52px); }
 .grid p { margin-top:4px; color:var(--doux); }
 @media(hover:hover) { .grid a:hover img { scale:1.05; } .grid a:hover h2 { color:var(--brun); } }
-@media(max-width:760px) { .visual { aspect-ratio:3/2; } }
+@media(max-width:760px) {
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 12px; }
+  .grid h2 { margin-top:12px; font-size:clamp(25px,8vw,36px); }
+  .grid > li:last-child:nth-child(odd) { grid-column:1/-1; }
+  .grid > li:last-child:nth-child(odd) .visual { aspect-ratio:1; }
+}

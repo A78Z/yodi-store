@@ -1,6 +1,4 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
-import CatalogLoading from "@/components/shop/CatalogLoading";
 import HowToOrder from "@/components/shop/HowToOrder";
 import Notice from "@/components/shop/Notice";
 import ProductGrid from "@/components/shop/ProductGrid";
@@ -13,7 +11,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 const QUERY = "limit=24";
 
 // L'accueil EST le catalogue : les produits d'abord, rien avant eux.
-async function Catalog() {
+export default async function Home() {
   const catalog = await getProductPage(new URLSearchParams(QUERY)).catch(error => {
     console.error("Error fetching home products:", error);
     return null;
@@ -27,10 +25,4 @@ async function Catalog() {
     </Notice>}
     <HowToOrder />
   </main>;
-}
-
-// Le contenu arrive en flux : isolé dans Suspense, il s'active sans gêner le menu
-// (sinon React signale parfois l'erreur 418).
-export default function Home() {
-  return <Suspense fallback={<CatalogLoading />}><Catalog /></Suspense>;
 }

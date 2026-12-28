@@ -1,15 +1,15 @@
 .card { container-type:inline-size; display:flex; flex-direction:column; height:100%; min-width:0; }
 .link { display:flex; flex-direction:column; flex:1; border-radius:24px; }
 .visual { position:relative; aspect-ratio:var(--photo,4/5); overflow:hidden; border-radius:24px; background:var(--sable); isolation:isolate; }
-.visual img { object-fit:cover; transition:scale 700ms var(--elan); }
+.visual img { object-fit:cover; object-position:var(--cadrage); transition:scale 700ms var(--elan); }
 .upcoming { filter:saturate(.35); }
 .tag { position:absolute; top:0; left:0; padding:9px 15px 10px 17px; border-bottom-right-radius:20px; background:var(--brun); color:#fff; font-size:16px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
 .missing { display:grid; place-content:center; justify-items:center; gap:10px; height:100%; color:var(--doux); font-size:14px; }
 .text { display:flex; flex-direction:column; flex:1; gap:6px; padding:16px 2px 14px; }
 .text :is(h2,h3) { font-size:clamp(21px,8.6cqi,31px); overflow-wrap:anywhere; }
-.price { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; margin-top:auto; font-variant-numeric:tabular-nums; }
+.price { display:flex; align-items:baseline; gap:10px; margin-top:auto; font-variant-numeric:tabular-nums; }
 .price strong { font-size:19px; font-weight:700; color:var(--brun); white-space:nowrap; }
-.price s { font-size:15px; color:var(--doux); white-space:nowrap; }
+.price s { position:relative; font-size:15px; color:var(--doux); white-space:nowrap; }
 .actions { display:flex; gap:8px; }
 .actions .order { flex:1; min-width:0; min-height:50px; padding:8px 12px; }
 .add { display:grid; place-items:center; width:52px; min-height:50px; flex-shrink:0; border:1.5px solid var(--brun); border-radius:16px; color:var(--brun); cursor:pointer; transition:background 160ms,color 160ms,scale 160ms; }
@@ -25,9 +25,11 @@
   .tag { padding:7px 11px 8px 12px; font-size:14px; border-bottom-right-radius:15px; }
   .text { padding:11px 1px 11px; gap:4px; }
   .text :is(h2,h3) { font-size:19px; }
-  .price { margin-top:0; }
-  .price strong { font-size:17px; }
-  .price s { font-size:14px; }
+  /* Les deux prix tiennent sur une ligne : l'unité, déjà écrite à côté, n'est plus répétée. */
+  .price { margin-top:0; gap:7px; }
+  .price strong { font-size:clamp(14px,10.5cqi,17px); }
+  .price s { font-size:clamp(13px,8.6cqi,14px); }
+  .unit { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .actions { gap:6px; }
   .actions .order { min-height:46px; padding:6px; font-size:15px; border-radius:14px; }
   .actions .order svg { display:none; }

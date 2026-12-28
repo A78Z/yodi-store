@@ -1,5 +1,6 @@
 // Démarre une base MongoDB temporaire, y met les produits fictifs, puis lance le site.
 import { spawn } from "node:child_process";
+import { rm } from "node:fs/promises";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server-core";
 import { testCurrency, testProducts } from "../scripts/db/test-products.mjs";
@@ -14,6 +15,9 @@ await mongoose.connection.collection("products").insertMany(testProducts.map(({ 
 })));
 await mongoose.connection.collection("currencies").insertOne(testCurrency);
 await mongoose.disconnect();
+
+// Rayons gardés par un lancement précédent sur une autre base : à oublier.
+await rm(".next/cache/fetch-cache", { recursive: true, force: true });
 
 const site = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--port", port], {
   stdio: "inherit",

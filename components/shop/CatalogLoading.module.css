@@ -1,5 +1,0 @@
-.title { width:min(420px,70%); height:clamp(36px,4.6vw,66px); margin-bottom:clamp(18px,2.4vw,34px); border-radius:16px; background:var(--sable); opacity:.6; }
-.grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,1.8vw,30px); }
-.grid span { aspect-ratio:4/5; border-radius:24px; background:var(--sable); opacity:.6; animation:attente 1.4s ease-in-out infinite alternate; }
-@keyframes attente { to { opacity:.3; } }
-@media(max-width:760px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .grid span:last-child { display:none; } }
