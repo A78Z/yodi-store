@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { databaseName } from "./db-name.ts";
+import { databaseTls } from "./db-tls.ts";
 
 const globalWithMongoose = global as typeof global & {
   mongoose: {
@@ -21,7 +22,7 @@ export const connectDB = async (): Promise<string> => {
 
   if (!cached.promise) {
     cached.promise = mongoose
-      .connect(process.env.MONGO_URI_IBYTRADE_GOAPI!, { serverSelectionTimeoutMS: 10000, dbName: databaseName() })
+      .connect(process.env.MONGO_URI_IBYTRADE_GOAPI!, { serverSelectionTimeoutMS: 10000, dbName: databaseName(), ...databaseTls() })
       .then((mongoose) => {
         return mongoose;
       });
