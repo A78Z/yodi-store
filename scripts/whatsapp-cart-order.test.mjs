@@ -27,7 +27,7 @@ test('cart request retains every product, its quantity, discounted prices, line 
   assert.equal(url.origin + url.pathname, 'https://wa.me/221780128486');
   const message = url.searchParams.get('text');
   for (const [index, line] of order.lines.entries()) {
-    assert.ok(message.includes(`Produit ${index + 1} : ${line.name}\nQuantité : ${line.quantity}\nPrix unitaire : ${line.displayedPrice}\nTotal produit : ${line.displayedLineTotal}\nLien du produit : ${line.publicProductUrl}`));
+    assert.ok(message.includes(`*Produit ${index + 1} : ${line.name}*\nQuantité : ${line.quantity}\nPrix unitaire : ${line.displayedPrice}\nTotal produit : ${line.displayedLineTotal}\nLien du produit : ${line.publicProductUrl}`));
   }
   assert.ok(message.includes(`Total : ${order.displayedSubtotal} (hors livraison)`));
   assert.equal(order.displayedSubtotal.replace(/\s/g, ' '), '21 581 FCFA');

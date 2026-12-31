@@ -82,8 +82,8 @@ test('final message exactly matches the requested multiline template and never u
   const href = whatsappOrderHref({ ...order, fields: { ...fields, customerName: 'Démonstration', note: 'Un repère & entrée #2' } });
   assert.equal(new URL(href).searchParams.get('text'), [
     'Bonjour Yodi-K, je souhaite passer une commande.', '',
-    `Produit : ${order.name}`, 'Quantité : 2', `Prix unitaire : ${order.displayedPrice}`,
-    `Total : ${order.displayedSubtotal} (hors livraison)`, 'Livraison : à confirmer', `Lien du produit : ${publicUrl}`, '',
+    `*Produit : ${order.name}*`, 'Quantité : 2', `Prix unitaire : ${order.displayedPrice}`,
+    `*Total : ${order.displayedSubtotal} (hors livraison)*`, 'Livraison : à confirmer', `Lien du produit : ${publicUrl}`, '',
     'Nom : Démonstration', 'Téléphone du client : +221770000000', 'Adresse de livraison : Rue de démonstration, Dakar, Sénégal',
     'Note : Un repère & entrée #2', '', 'Merci de me confirmer la disponibilité et le montant total avec livraison.',
   ].join('\n'));

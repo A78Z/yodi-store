@@ -48,6 +48,9 @@ export function validWhatsAppProductLink(name: string, publicProductUrl: string)
   } catch { return false; }
 }
 
+// *texte* s'affiche en gras dans WhatsApp : le vendeur repère le produit et le montant.
+const bold = (text: string) => `*${text.replace(/\*/g, "")}*`;
+
 function contactMessageLines(fields: WhatsAppOrderFields): string[] {
   return [
     "",
@@ -73,10 +76,10 @@ export function whatsappOrderHref(order: {
   if (!validWhatsAppProductLink(order.name, order.publicProductUrl)) throw new Error("Produit invalide");
   return finalWhatsAppHref([
     "Bonjour Yodi-K, je souhaite passer une commande.", "",
-    `Produit : ${order.name}`,
+    bold(`Produit : ${order.name}`),
     `Quantité : ${order.fields.quantity}`,
     `Prix unitaire : ${order.displayedPrice}`,
-    `Total : ${order.displayedSubtotal} (hors livraison)`,
+    bold(`Total : ${order.displayedSubtotal} (hors livraison)`),
     "Livraison : à confirmer",
     `Lien du produit : ${order.publicProductUrl}`,
     ...contactMessageLines(order.fields),
@@ -112,11 +115,11 @@ export function whatsappCartOrderHref(order: {
   return finalWhatsAppHref([
     "Bonjour Yodi-K, je souhaite passer une commande.",
     ...order.lines.flatMap((line, index) => [
-      "", `Produit ${index + 1} : ${line.name}`,
+      "", bold(`Produit ${index + 1} : ${line.name}`),
       `Quantité : ${line.quantity}`, `Prix unitaire : ${line.displayedPrice}`,
       `Total produit : ${line.displayedLineTotal}`, `Lien du produit : ${line.publicProductUrl}`,
     ]),
-    "", `Total : ${order.displayedSubtotal} (hors livraison)`,
+    "", bold(`Total : ${order.displayedSubtotal} (hors livraison)`),
     "Livraison : à confirmer",
     ...contactMessageLines(order.fields),
   ]);

@@ -1,6 +1,9 @@
 import { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/site'
 import { getVisibleUnivers } from '@/lib/catalog'
+import { connectDB } from '@/lib/db'
+import ProductModel from '@/lib/models/product'
+import { productHref } from '@/lib/pricing'
 
 // Calculé à la demande : reflète toujours les catégories visibles en base.
 export const dynamic = 'force-dynamic'
@@ -56,5 +59,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ]
 
-  return [...staticPages, ...categoryPages]
+  // Les fiches produits : ce sont elles que les clients cherchent sur Google.
+  const productPages = await connectDB()
+    .then(() => ProductModel.find({ disponible: { $ne: false } }).select('category subCategory updatedAt')
+      .lean<{ _id: unknown; category: string; subCategory?: string; updatedAt?: Date }[]>())
+    .then((products) => products.map((product) => ({
+      url: new URL(productHref(product), baseUrl).href,
+      lastModified: product.updatedAt ?? currentDate,
+      changeFrequency: 'weekly' as const,
+      priority: 1.0,
+    })))
+    .catch((error) => {
+      console.error('Error fetching products for sitemap:', error)
+      return []
+    })
+
+  return [...staticPages, ...categoryPages, ...productPages]
 }

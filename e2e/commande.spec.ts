@@ -129,8 +129,8 @@ test("commande depuis une carte : message exact et demande enregistrée", async 
   await fillAndSend(page, phone);
   expect(await message()).toBe([
     "Bonjour Yodi-K, je souhaite passer une commande.", "",
-    "Produit : Huile Barbe Démo", "Quantité : 2", "Prix unitaire : 6 800 FCFA",
-    "Total : 13 600 FCFA (hors livraison)", "Livraison : à confirmer",
+    "*Produit : Huile Barbe Démo*", "Quantité : 2", "Prix unitaire : 6 800 FCFA",
+    "*Total : 13 600 FCFA (hors livraison)*", "Livraison : à confirmer",
     `Lien du produit : ${PRODUCT}/huile/huile-barbe/${id(1)}`, "",
     `Téléphone du client : +221${phone}`, "Adresse de livraison : Mermoz, Dakar, Sénégal", "",
     "Merci de me confirmer la disponibilité et le montant total avec livraison.",
@@ -169,11 +169,11 @@ test("commande d'un panier à plusieurs produits", async ({ page }) => {
   await fillAndSend(page, phone);
   expect(await message()).toBe([
     "Bonjour Yodi-K, je souhaite passer une commande.", "",
-    "Produit 1 : Huile Barbe Démo", "Quantité : 1", "Prix unitaire : 6 800 FCFA", "Total produit : 6 800 FCFA",
+    "*Produit 1 : Huile Barbe Démo*", "Quantité : 1", "Prix unitaire : 6 800 FCFA", "Total produit : 6 800 FCFA",
     `Lien du produit : ${PRODUCT}/huile/huile-barbe/${id(1)}`, "",
-    "Produit 2 : Savon Doux Démo", "Quantité : 2", "Prix unitaire : 2 800 FCFA", "Total produit : 5 600 FCFA",
+    "*Produit 2 : Savon Doux Démo*", "Quantité : 2", "Prix unitaire : 2 800 FCFA", "Total produit : 5 600 FCFA",
     `Lien du produit : ${PRODUCT}/savon/product/${id(6)}`, "",
-    "Total : 12 400 FCFA (hors livraison)", "Livraison : à confirmer", "",
+    "*Total : 12 400 FCFA (hors livraison)*", "Livraison : à confirmer", "",
     `Téléphone du client : +221${phone}`, "Adresse de livraison : Mermoz, Dakar, Sénégal", "",
     "Merci de me confirmer la disponibilité et le montant total avec livraison.",
   ].join("\n"));
@@ -430,4 +430,21 @@ test("la barre dorée glisse d'un rayon à l'autre", async ({ page }) => {
   const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
   expect(seen).toHaveLength(1); // seul le menu visible bouge
   expect(seen[0]).toMatch(/^Huile translate\(-?\d+px, ?-?\d+px\) scaleX/);
+});
+
+test("Google reçoit toutes les fiches en vente, avec des descriptions propres à chaque page", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain(`<loc>${PRODUCT}/huile/huile-barbe/${id(1)}</loc>`);
+  expect(sitemap).toContain(`<loc>${PRODUCT}/savon/product/${id(6)}</loc>`);
+  expect(sitemap).not.toContain(id(10)); // pas encore en vente
+  const descriptions = await Promise.all(["/", "/huile", "/baume", `/huile/huile-barbe/${id(1)}`, `/savon/product/${id(6)}`].map(async path =>
+    (await (await request.get(path)).text()).match(/<meta name="description" content="([^"]+)"/)![1]));
+  expect(new Set(descriptions).size).toBe(descriptions.length);
+});
+
+test("un lien partagé montre la photo et le nom du produit, et la photo de partage refuse les adresses fausses", async ({ request }) => {
+  const html = await (await request.get(`/huile/huile-barbe/${id(1)}`)).text();
+  for (const name of ['property="og:image"', 'name="twitter:image"']) expect(html).toContain(`<meta ${name} content="${PRODUCT}/gallery/refonte/soin-01.jpg"`);
+  expect(html).toContain('<meta property="og:title" content="Huile Barbe Démo"');
+  for (const wrong of ["inconnu", "b".repeat(24), id(1)]) expect((await request.get(`/api/product-images/${wrong}/partage`)).status(), wrong).toBe(404);
 });

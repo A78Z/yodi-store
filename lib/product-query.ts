@@ -1,3 +1,4 @@
+import { cache } from "react";
 import ProductModel from "@/lib/models/product";
 import { serializeProduct } from "@/lib/product-data";
 import { connectDB } from "@/lib/db";
@@ -132,3 +133,6 @@ export async function getProductPage(searchParams: URLSearchParams) {
     throw error;
   }
 }
+
+// Une seule lecture en base par page, même si le titre et le contenu demandent les mêmes produits.
+export const getProductPageOnce = cache((query: string) => getProductPage(new URLSearchParams(query)));
