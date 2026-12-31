@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import ProductModel from "@/lib/models/product";
+import { imageVersion } from "@/lib/product-data";
 import { toShareImage } from "@/lib/share-image";
 
 // Photo allégée pour les aperçus de liens (WhatsApp, Facebook) : voir lib/share-image.ts.
@@ -13,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ producti
     if (!product || !match) return new Response(null, { status: 404 });
     const image = await toShareImage(Buffer.from(match[1], "base64"));
     // L'adresse contient la version de la photo : une nouvelle photo a une nouvelle adresse.
-    const version = product.updatedAt ? new Date(product.updatedAt).getTime() : 0;
+    const version = imageVersion(product.updatedAt);
     const versionMatches = new URL(req.url).searchParams.get("v") === String(version);
     return new Response(new Uint8Array(image), { headers: {
       "Content-Type": "image/jpeg", "X-Content-Type-Options": "nosniff",

@@ -2,6 +2,11 @@ import { connectDB } from "@/lib/db";
 import ProductModel, { type IProduct } from "@/lib/models/product";
 import { imageSize } from "image-size";
 
+// Même calcul ici et dans les routes des photos. Ne pas passer par String(date) :
+// les millisecondes seraient perdues et aucune photo ne resterait en mémoire.
+export const imageVersion = (updatedAt: unknown): number =>
+  updatedAt instanceof Date || typeof updatedAt === "string" ? new Date(updatedAt).getTime() || 0 : 0;
+
 // Original images stay separate from fresh product data. next/image can resize
 // them and cache them without keeping stale prices or stocks in a shared cache.
 export function serializeProduct(product: Record<string, unknown>): IProduct {
@@ -10,7 +15,7 @@ export function serializeProduct(product: Record<string, unknown>): IProduct {
   result.description = typeof product.description === "string" ? product.description : "";
   result.imageUrl = typeof product.imageUrl === "string" && product.imageUrl ? product.imageUrl : "/logo-yodi-k.png";
   if (typeof result.imageUrl === "string" && /^data:image\/(?:png|jpeg|webp|avif|gif);base64,/.test(result.imageUrl)) {
-    const version = product.updatedAt ? new Date(String(product.updatedAt)).getTime() : 0;
+    const version = imageVersion(product.updatedAt);
     result.imageUrl = `/api/product-images/${result._id}?v=${version}`;
   }
   return JSON.parse(JSON.stringify(result));

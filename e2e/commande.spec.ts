@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MongoClient } from "mongodb";
+import { readFileSync } from "node:fs";
+import { MongoClient, ObjectId } from "mongodb";
 
 const PRODUCT = "https://yodikstore.com";
 const id = (n: number) => String(n).padStart(24, "a");
@@ -447,4 +448,25 @@ test("un lien partagé montre la photo et le nom du produit, et la photo de part
   for (const name of ['property="og:image"', 'name="twitter:image"']) expect(html).toContain(`<meta ${name} content="${PRODUCT}/gallery/refonte/soin-01.jpg"`);
   expect(html).toContain('<meta property="og:title" content="Huile Barbe Démo"');
   for (const wrong of ["inconnu", "b".repeat(24), id(1)]) expect((await request.get(`/api/product-images/${wrong}/partage`)).status(), wrong).toBe(404);
+});
+
+test("les photos enregistrées en base restent en mémoire un an, et celle de partage est légère", async ({ request }) => {
+  const products = mongo.db("yodi_e2e_test").collection("products");
+  const _id = new ObjectId(), photo = readFileSync("public/gallery/refonte/soin-01.jpg");
+  // Rayon à part, pas en vente : invisible pour les autres tests. Millisecondes exprès, elles étaient perdues.
+  await products.insertOne({ _id, title: "Essai Photo", category: "essai", price: 1000, stock: 1, disponible: false, description: "Essai.",
+    imageUrl: `data:image/jpeg;base64,${photo.toString("base64")}`, createdAt: new Date(0), updatedAt: new Date("2026-01-02T03:04:05.678Z") });
+  try {
+    const html = await (await request.get(`/essai/product/${_id}`)).text();
+    const share = html.match(/property="og:image" content="https:\/\/yodikstore\.com([^"]+)"/)![1];
+    expect(share).toContain(`/api/product-images/${_id}/partage?v=`);
+    for (const url of [share, share.replace("/partage", "")]) {
+      const response = await request.get(url);
+      expect(response.status(), url).toBe(200);
+      expect(response.headers()["cache-control"], url).toContain("immutable");
+    }
+    const image = await request.get(share);
+    expect(image.headers()["content-type"]).toBe("image/jpeg");
+    expect((await image.body()).length).toBeLessThan(300_000);
+  } finally { await products.deleteOne({ _id }); }
 });
