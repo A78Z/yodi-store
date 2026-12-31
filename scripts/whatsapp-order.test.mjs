@@ -75,7 +75,7 @@ test('no final link can be generated with invalid coordinates or unavailable qua
 
 test('products without subcategory retain the existing canonical product route', () => {
   assert.equal(new URL(productHref({ ...product, subCategory: undefined }), SITE_URL).href,
-    'https://yodi-k.com/huile/product/6939bdf396e4c874c38c2e65');
+    'https://yodikstore.com/huile/product/6939bdf396e4c874c38c2e65');
 });
 
 test('final message exactly matches the requested multiline template and never uses the client as recipient', () => {
@@ -91,7 +91,7 @@ test('final message exactly matches the requested multiline template and never u
 });
 
 test('invalid products and noncanonical public links cannot open WhatsApp', () => {
-  for (const publicProductUrl of ['http://yodi-k.com/huile/product/id', 'https://preview.vercel.app/huile/product/id', 'https://localhost/huile/product/id', 'https://yodi-k.com/huile/product/undefined', 'invalid']) {
+  for (const publicProductUrl of ['http://yodikstore.com/huile/product/id', 'https://preview.vercel.app/huile/product/id', 'https://localhost/huile/product/id', 'https://yodikstore.com/huile/product/undefined', 'invalid']) {
     assert.throws(() => whatsappOrderHref({ ...order, publicProductUrl }));
   }
   assert.throws(() => whatsappOrderHref({ ...order, name: '' }));

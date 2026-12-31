@@ -17,7 +17,7 @@ export default function TermsPage() {
       <p>Yodi-K est une boutique en ligne de soins pour les cheveux, la barbe et la peau : des huiles, des baumes et des soins du corps. Les produits en vente sont ceux affichés dans la <Link className="lien" href="/">boutique</Link>.</p>
     </section>
     <section><h2>Article 2. Acceptation des conditions</h2>
-      <p>Les présentes conditions générales de vente (« CGV ») régissent la vente et l’achat des produits présentés par Yodi-K sur le site https://yodi-k.com. Elles concernent exclusivement les personnes physiques non commerçantes et doivent être acceptées lors de tout achat. Tous les achats sont conclus à titre non professionnel.</p>
+      <p>Les présentes conditions générales de vente (« CGV ») régissent la vente et l’achat des produits présentés par Yodi-K sur le site https://yodikstore.com. Elles concernent exclusivement les personnes physiques non commerçantes et doivent être acceptées lors de tout achat. Tous les achats sont conclus à titre non professionnel.</p>
     </section>
     <section><h2>Article 3. Commande</h2>
       <p>La commande se fait sur WhatsApp, au {PHONE_COMMERCIAL.label}. Aucun compte client n’est nécessaire.</p>

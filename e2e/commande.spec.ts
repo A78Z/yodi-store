@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MongoClient } from "mongodb";
 
-const PRODUCT = "https://yodi-k.com";
+const PRODUCT = "https://yodikstore.com";
 const id = (n: number) => String(n).padStart(24, "a");
 const nbsp = (text: string) => text.replace(/[\u00a0\u202f]/g, " ");
 const mongo = new MongoClient("mongodb://127.0.0.1:3211/");
@@ -332,7 +332,7 @@ test("le pied de page donne les rayons, l'aide et les trois numéros", async ({ 
   // Partage : WhatsApp s'ouvre sans destinataire, avec l'adresse du vrai site.
   const share = new URL((await footer.getByRole("link", { name: "Partager la boutique" }).getAttribute("href"))!);
   expect(share.origin + share.pathname).toBe("https://wa.me/");
-  expect(share.searchParams.get("text")).toMatch(/ : https:\/\/yodi-k\.com$/);
+  expect(share.searchParams.get("text")).toMatch(/ : https:\/\/yodikstore\.com$/);
   await footer.getByRole("button", { name: "Retour en haut" }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   if (!isMobile) return;

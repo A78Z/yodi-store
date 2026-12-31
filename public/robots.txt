@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Allow: /api/product-images/
 
-Sitemap: https://yodi-k.com/sitemap.xml
+Sitemap: https://yodikstore.com/sitemap.xml

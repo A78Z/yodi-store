@@ -1,7 +1,7 @@
 // Configuration centralisée du site.
 // Source unique de vérité pour le domaine et les numéros de contact.
 
-export const SITE_URL = "https://yodi-k.com";
+export const SITE_URL = "https://yodikstore.com";
 
 // Format affiché + format international pour les liens tel: et wa.me.
 export const PHONE_COMMERCIAL = { label: "+221 78 012 84 86", tel: "+221780128486", country: "SN", role: "Commandes" } as const;

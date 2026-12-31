@@ -1,3 +1,5 @@
+import { SITE_URL } from "./site.ts";
+
 export type PhoneCountry = "SN" | "CA";
 export const DELIVERY_COUNTRIES = ["Sénégal", "Canada"] as const;
 export type DeliveryCountry = (typeof DELIVERY_COUNTRIES)[number];
@@ -41,7 +43,7 @@ export function validWhatsAppProductLink(name: string, publicProductUrl: string)
   try {
     const url = new URL(publicProductUrl);
     const parts = url.pathname.split("/").filter(Boolean);
-    return url.origin === "https://yodi-k.com" && !url.username && !url.password && !url.search && !url.hash
+    return url.origin === SITE_URL && !url.username && !url.password && !url.search && !url.hash
       && parts.length === 3 && !["undefined", "null"].includes(parts[2]);
   } catch { return false; }
 }
