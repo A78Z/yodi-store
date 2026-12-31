@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
   // Dossier du projet, dit clairement : dans un worktree, Next.js remonterait au dossier parent.
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
+  // sharp charge un fichier propre à chaque système, que la compilation ne voit pas :
+  // sans cette ligne, la photo de partage marche sur le Mac mais échoue sur Vercel.
+  outputFileTracingIncludes: { "/api/product-images/**": ["./node_modules/@img/**/*"] },
   async redirects() {
     return [
       ...OLD_HOSTS.map(value => ({ source: "/:path((?!api/|_next/).*)", has: [{ type: "host" as const, value }], destination: `${SITE_URL}/:path`, permanent: true })),
